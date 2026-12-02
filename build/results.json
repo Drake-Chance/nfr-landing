@@ -1,0 +1,58 @@
+{
+ "source": "Sparsewave sparsewave-logs/v40_x6_energy2/json (A40, code a5c40c7) + v40_x6_hub_results/far_context.json; extracted 2026-12-02",
+ "energy": {
+  "2k": {
+   "std_j": 0.031154086500679835,
+   "sw_j": 0.028066811454036493,
+   "ratio_full": 0.9009030469702274,
+   "std_batch": 800,
+   "sw_batch": 1248,
+   "ratio_one_user": 1.1253046894639454,
+   "ratio_prefill": 1.093059105916467,
+   "break_even": 257
+  },
+  "8k": {
+   "std_j": 0.12720915425208396,
+   "sw_j": 0.05984760049287023,
+   "ratio_full": 0.470466145653899,
+   "std_batch": 200,
+   "sw_batch": 696,
+   "ratio_one_user": 1.081248390086772,
+   "ratio_prefill": 1.0622094645430726,
+   "break_even": 33
+  },
+  "32k": {
+   "std_j": 0.49543281544785717,
+   "sw_j": 0.1860548283658471,
+   "ratio_full": 0.3755399774995906,
+   "std_batch": 48,
+   "sw_batch": 184,
+   "ratio_one_user": 0.5416559206396966,
+   "ratio_prefill": 0.8418564469305965,
+   "break_even": 0
+  }
+ },
+ "long_context": {
+  "history": [
+   "0",
+   "1k",
+   "4k",
+   "16k",
+   "28k"
+  ],
+  "std": [
+   0.0,
+   6.1,
+   8.0,
+   5.4,
+   -13.2
+  ],
+  "sw": [
+   0.0,
+   5.3,
+   7.5,
+   8.7,
+   6.9
+  ]
+ }
+}

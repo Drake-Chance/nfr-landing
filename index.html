@@ -1,198 +1,1003 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SparseWave | Long-context language models at a fraction of the energy</title>
-<meta name="description" content="SparseWave is a new language model architecture. Measured against a standard transformer of the same size, it generates text at 32k context with 62% less GPU energy per token. Patent pending.">
-<meta property="og:title" content="SparseWave | Long-context language models at a fraction of the energy">
-<meta property="og:description" content="Measured against a standard transformer of the same size: 0.38x the GPU energy per generated token at 32k context, 3.8x the users served at once. Patent pending.">
-<meta property="og:type" content="website">
-<meta property="og:url" content="https://www.sparsewave.com">
-<meta property="og:image" content="https://www.sparsewave.com/og-image.png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta name="twitter:card" content="summary_large_image">
-<link rel="icon" type="image/x-icon" href="/favicon.ico">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<style>
-:root {
-  --bg: #0a0a12; --surface: #12121e; --surface-2: #181828; --line: #26263a;
-  --ink: #ececf4; --ink-2: #b4b4c8; --ink-3: #8a8aa2;
-  --accent: #8b5cf6; --accent-2: #6366f1; --accent-ink: #c4b5fd;
-}
-* { margin: 0; padding: 0; box-sizing: border-box; }
-html { scroll-behavior: smooth; }
-body { font-family: 'IBM Plex Sans', system-ui, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.6; -webkit-font-smoothing: antialiased; }
-a { color: inherit; }
-.wrap { max-width: 1040px; margin: 0 auto; padding: 0 16px; }
-nav { position: sticky; top: 0; z-index: 10; background: rgba(10,10,18,0.85); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
-nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 60px; }
-.logo { font-weight: 700; font-size: 1.2rem; letter-spacing: -0.01em; text-decoration: none;
-  background: linear-gradient(135deg, #818cf8, #a78bfa); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
-.btn { display: inline-block; padding: 0.7rem 1.4rem; border-radius: 8px; font-weight: 500; font-size: 0.95rem; text-decoration: none; transition: transform 0.2s, box-shadow 0.2s; }
-.btn-primary { background: linear-gradient(135deg, var(--accent-2), #7c3aed); color: #fff; }
-.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(99,102,241,0.3); }
-.btn-ghost { border: 1px solid var(--line); color: var(--ink-2); }
-.btn-ghost:hover { border-color: var(--accent); color: var(--ink); }
-nav .btn { padding: 0.45rem 1rem; font-size: 0.9rem; }
-header.hero { position: relative; overflow: hidden; padding: 88px 0 64px; }
-.hero canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.35; pointer-events: none; }
-.hero .wrap { position: relative; }
-.kicker { display: inline-block; font-family: 'IBM Plex Mono', monospace; font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent-ink); border: 1px solid rgba(139,92,246,0.4); border-radius: 999px; padding: 0.25rem 0.8rem; margin-bottom: 1.4rem; }
-h1 { font-size: clamp(2rem, 5.5vw, 3.4rem); line-height: 1.12; font-weight: 700; letter-spacing: -0.02em; max-width: 820px; }
-h1 span { background: linear-gradient(135deg, #818cf8, #a78bfa, #c4b5fd); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
-.lede { margin-top: 1.2rem; font-size: clamp(1.02rem, 2.2vw, 1.2rem); color: var(--ink-2); max-width: 720px; font-weight: 300; }
-.cta { margin-top: 2rem; display: flex; gap: 12px; flex-wrap: wrap; }
-.tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 56px; }
-.tile { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 22px 20px; }
-.tile .num { font-family: 'IBM Plex Mono', monospace; font-size: 2.3rem; font-weight: 500; color: var(--ink); line-height: 1.1; }
-.tile .what { margin-top: 8px; color: var(--ink-2); font-size: 0.95rem; }
-.tile .sub { margin-top: 6px; color: var(--ink-3); font-size: 0.85rem; }
-section { padding: 72px 0; border-top: 1px solid var(--line); }
-.label { font-family: 'IBM Plex Mono', monospace; font-size: 0.78rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent-ink); margin-bottom: 0.6rem; }
-h2 { font-size: clamp(1.5rem, 3.6vw, 2.1rem); line-height: 1.2; font-weight: 600; letter-spacing: -0.01em; }
-section p { color: var(--ink-2); margin-top: 1rem; max-width: 760px; }
-.table-wrap { margin-top: 28px; overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
-table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
-th, td { padding: 13px 16px; text-align: right; white-space: nowrap; }
-th:first-child, td:first-child { text-align: left; }
-thead th { font-weight: 500; color: var(--ink-3); font-size: 0.82rem; border-bottom: 1px solid var(--line); background: var(--surface-2); white-space: normal; vertical-align: bottom; }
-tbody td { font-family: 'IBM Plex Mono', monospace; color: var(--ink); border-bottom: 1px solid var(--line); }
-tbody td:first-child { font-family: 'IBM Plex Sans', sans-serif; color: var(--ink-2); }
-tbody tr:last-child td { border-bottom: none; }
-td.good { color: #c4b5fd; font-weight: 500; }
-td.weak { color: var(--ink-3); }
-.note { font-size: 0.9rem; color: var(--ink-3); margin-top: 14px; max-width: 760px; }
-ul.method { margin-top: 1.2rem; list-style: none; max-width: 780px; }
-ul.method li { position: relative; padding-left: 22px; margin-top: 0.8rem; color: var(--ink-2); }
-ul.method li::before { content: ""; position: absolute; left: 0; top: 0.62em; width: 8px; height: 8px; border-radius: 2px; background: var(--accent); }
-.contact { text-align: center; }
-.contact p { margin-left: auto; margin-right: auto; }
-.contact .btn { margin-top: 1.8rem; }
-footer { border-top: 1px solid var(--line); padding: 28px 0 40px; color: var(--ink-3); font-size: 0.85rem; }
-footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-@media (max-width: 760px) {
-  header.hero { padding: 56px 0 44px; }
-  .tiles { grid-template-columns: 1fr; margin-top: 40px; }
-  .tile .num { font-size: 2rem; }
-  section { padding: 52px 0; }
-  th, td { padding: 11px 10px; font-size: 0.85rem; }
-  thead th { font-size: 0.75rem; }
-  .energy th, .energy td { padding: 10px 6px; font-size: 0.8rem; }
-  .energy thead th { font-size: 0.7rem; }
-  .m-hide { display: none; }
-}
-@media (prefers-reduced-motion: reduce) { .btn { transition: none; } }
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SparseWave | Language Models That Think in Frequencies</title>
+    <meta name="description" content="SparseWave is a new language model architecture. Measured against a standard transformer of the same size, it writes text at 32k context with 62% less GPU energy per token and serves 3.8x as many users at once. Patent pending.">
+    <meta property="og:title" content="SparseWave | Language Models That Think in Frequencies">
+    <meta property="og:description" content="Measured against a standard transformer of the same size: 0.38x the GPU energy per generated token at 32k context, 3.8x the users served at once. Patent pending.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://www.sparsewave.com">
+    <meta property="og:image" content="https://www.sparsewave.com/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:type" content="image/png">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Serif:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #fafafa;
+            --bg-alt: #f3f3f5;
+            --bg-dark: #111118;
+            --bg-dark-alt: #1a1a24;
+            --text: #1a1a2e;
+            --text-secondary: #4a4a65;
+            --text-muted: #8a8aa0;
+            --accent: #1a3a8a;
+            --accent-light: #2a5cc7;
+            --accent-muted: rgba(26, 58, 138, 0.08);
+            --green: #0a7c50;
+            --green-light: #0ea66a;
+            --green-bg: rgba(10, 124, 80, 0.06);
+            --red: #8a2020;
+            --red-bg: rgba(138, 32, 32, 0.04);
+            --border: rgba(0, 0, 0, 0.08);
+            --border-strong: rgba(0, 0, 0, 0.12);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'IBM Plex Sans', -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.7;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* Navigation */
+        nav {
+            position: fixed; top: 0; width: 100%; z-index: 100;
+            background: rgba(250, 250, 250, 0.88);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border-bottom: 1px solid var(--border);
+            transition: background 0.3s ease;
+        }
+        .nav-inner {
+            max-width: 1200px; margin: 0 auto;
+            padding: 0.9rem 3rem;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .nav-brand {
+            display: flex; align-items: center; gap: 1.2rem;
+        }
+        .nav-logo {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.85rem; font-weight: 600;
+            letter-spacing: 0.06em;
+            color: var(--text);
+        }
+        .nav-divider {
+            width: 1px; height: 20px;
+            background: var(--border-strong);
+        }
+        .nav-title {
+            font-size: 0.8rem; color: var(--text-secondary);
+            font-weight: 400;
+        }
+        .nav-right { display: flex; align-items: center; gap: 2rem; }
+        .nav-link {
+            font-size: 0.78rem; color: var(--text-secondary);
+            text-decoration: none; font-weight: 500;
+            transition: color 0.15s;
+        }
+        .nav-link:hover { color: var(--text); }
+        .nav-status {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.65rem; font-weight: 500;
+            letter-spacing: 0.06em;
+            padding: 0.3rem 0.7rem;
+            border: 1px solid var(--green);
+            color: var(--green);
+            border-radius: 3px;
+        }
+
+        /* Mobile hamburger */
+        .nav-hamburger {
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            gap: 5px;
+            width: 28px; height: 28px;
+            cursor: pointer;
+            background: none; border: none;
+            padding: 0;
+            z-index: 110;
+        }
+        .nav-hamburger span {
+            display: block;
+            width: 22px; height: 2px;
+            background: var(--text);
+            border-radius: 2px;
+            transition: transform 0.25s ease, opacity 0.2s ease;
+        }
+        .nav-hamburger.open span:nth-child(1) {
+            transform: translateY(7px) rotate(45deg);
+        }
+        .nav-hamburger.open span:nth-child(2) {
+            opacity: 0;
+        }
+        .nav-hamburger.open span:nth-child(3) {
+            transform: translateY(-7px) rotate(-45deg);
+        }
+
+        /* Mobile dropdown menu */
+        .mobile-nav {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            background: rgba(250, 250, 250, 0.98);
+            backdrop-filter: blur(20px);
+            padding: 5rem 2rem 2rem;
+            z-index: 99;
+            flex-direction: column;
+            gap: 0;
+            border-bottom: 1px solid var(--border);
+            box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+            transform: translateY(-100%);
+            transition: transform 0.3s ease;
+        }
+        .mobile-nav.open {
+            display: flex;
+            transform: translateY(0);
+        }
+        .mobile-nav a {
+            font-family: 'IBM Plex Sans', sans-serif;
+            font-size: 1rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            text-decoration: none;
+            padding: 0.9rem 0;
+            border-bottom: 1px solid var(--border);
+            transition: color 0.15s;
+        }
+        .mobile-nav a:last-child { border-bottom: none; }
+        .mobile-nav a:hover { color: var(--text); }
+        .mobile-nav .nav-status-mobile {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.7rem; font-weight: 500;
+            letter-spacing: 0.06em;
+            padding: 0.4rem 0.8rem;
+            border: 1px solid var(--green);
+            color: var(--green);
+            border-radius: 3px;
+            display: inline-block;
+            margin-top: 1rem;
+            width: fit-content;
+        }
+
+        /* Hero */
+        .hero {
+            padding: 11rem 3rem 6rem;
+            max-width: 1200px; margin: 0 auto;
+            position: relative;
+        }
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: radial-gradient(ellipse 80% 60% at 70% 20%, rgba(26, 58, 138, 0.04) 0%, transparent 70%);
+            pointer-events: none;
+        }
+        .hero-label {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.65rem; font-weight: 500;
+            letter-spacing: 0.2em; text-transform: uppercase;
+            color: var(--accent-light);
+            margin-bottom: 2rem;
+        }
+        .hero h1 {
+            font-family: 'IBM Plex Serif', Georgia, serif;
+            font-size: clamp(2.4rem, 4.5vw, 3.6rem);
+            font-weight: 600; line-height: 1.15;
+            max-width: 780px; margin-bottom: 2rem;
+            background: linear-gradient(135deg, var(--text) 0%, var(--accent) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -0.02em;
+        }
+        .hero-abstract {
+            font-size: 1.1rem; color: var(--text-secondary);
+            max-width: 680px; line-height: 1.85;
+            margin-bottom: 3rem; font-weight: 300;
+        }
+        .hero-meta {
+            display: flex; gap: 3rem; flex-wrap: wrap;
+            padding-top: 2rem;
+            border-top: 1px solid var(--border);
+        }
+        .hero-meta-item {}
+        .hero-meta-label {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.6rem; font-weight: 500;
+            letter-spacing: 0.12em; text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 0.3rem;
+        }
+        .hero-meta-value {
+            font-size: 0.85rem; color: var(--text-secondary); font-weight: 500;
+        }
+
+        /* Divider */
+        .section-divider {
+            max-width: 1200px; margin: 0 auto;
+            border: none; border-top: 1px solid var(--border);
+        }
+
+        /* Results banner */
+        .results-banner {
+            background: linear-gradient(135deg, var(--bg-dark) 0%, #0d0d1a 50%, #0a1628 100%);
+            padding: 5rem 3rem;
+            position: relative;
+            overflow: hidden;
+        }
+        .results-banner::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: repeating-linear-gradient(
+                90deg,
+                transparent,
+                transparent 120px,
+                rgba(42, 92, 199, 0.03) 120px,
+                rgba(42, 92, 199, 0.03) 121px
+            );
+            pointer-events: none;
+        }
+        .results-inner {
+            max-width: 1200px; margin: 0 auto;
+        }
+        .results-label {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.6rem; font-weight: 500;
+            letter-spacing: 0.2em; text-transform: uppercase;
+            color: rgba(255,255,255,0.4);
+            margin-bottom: 3rem;
+        }
+        .results-grid {
+            display: grid; grid-template-columns: repeat(5, 1fr);
+            gap: 0;
+        }
+        .result-item {
+            padding: 0 2rem;
+            border-left: 1px solid rgba(255,255,255,0.06);
+        }
+        .result-item:first-child { border-left: none; padding-left: 0; }
+        .result-value {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 3.2rem; font-weight: 700;
+            color: #fff;
+            line-height: 1; margin-bottom: 0.6rem;
+            text-shadow: 0 0 40px rgba(42, 92, 199, 0.3);
+        }
+        .result-unit {
+            font-size: 1.5rem; font-weight: 400;
+            color: rgba(255,255,255,0.5);
+        }
+        .result-label {
+            font-size: 0.8rem; color: rgba(255,255,255,0.5);
+            font-weight: 400; line-height: 1.5;
+        }
+        .result-context {
+            font-size: 0.7rem; color: rgba(255,255,255,0.25);
+            margin-top: 0.5rem; font-style: italic;
+        }
+
+        /* Section */
+        .section {
+            max-width: 1200px; margin: 0 auto;
+            padding: 6rem 3rem;
+        }
+        .section-label {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.6rem; font-weight: 500;
+            letter-spacing: 0.2em; text-transform: uppercase;
+            color: var(--accent-light);
+            margin-bottom: 1.5rem;
+        }
+        .section h2 {
+            font-family: 'IBM Plex Serif', Georgia, serif;
+            font-size: 2.2rem; font-weight: 600;
+            margin-bottom: 1.2rem; line-height: 1.2;
+            max-width: 600px;
+            letter-spacing: -0.01em;
+        }
+        .section p.lead {
+            font-size: 1rem; color: var(--text-secondary);
+            max-width: 620px; line-height: 1.85;
+            font-weight: 300;
+        }
+
+        /* Two column layout */
+        .two-col {
+            display: grid; grid-template-columns: 1fr 1fr;
+            gap: 4rem; margin-top: 4rem;
+        }
+        .col-card {
+            padding: 2.5rem;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .col-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.06);
+        }
+        .col-card.problem { border-left: 3px solid var(--red); background: var(--red-bg); }
+        .col-card.solution { border-left: 3px solid var(--green); background: var(--green-bg); }
+        .col-card-label {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.6rem; font-weight: 500;
+            letter-spacing: 0.15em; text-transform: uppercase;
+            margin-bottom: 1.2rem;
+        }
+        .col-card.problem .col-card-label { color: var(--red); }
+        .col-card.solution .col-card-label { color: var(--green); }
+        .col-card h3 {
+            font-family: 'IBM Plex Serif', Georgia, serif;
+            font-size: 1.2rem; margin-bottom: 1rem; font-weight: 600;
+        }
+        .col-card p { font-size: 0.88rem; color: var(--text-secondary); margin-bottom: 0.6rem; line-height: 1.75; }
+        .col-card ul { list-style: none; padding: 0; margin-top: 1.2rem; }
+        .col-card ul li {
+            font-size: 0.82rem; color: var(--text-secondary);
+            padding: 0.45rem 0 0.45rem 1.5rem;
+            position: relative;
+            border-bottom: 1px solid rgba(0,0,0,0.04);
+        }
+        .col-card ul li:last-child { border-bottom: none; }
+        .col-card ul li::before {
+            content: ''; position: absolute; left: 0; top: 50%;
+            width: 6px; height: 1px;
+        }
+        .col-card.problem ul li::before { background: var(--red); }
+        .col-card.solution ul li::before { background: var(--green); }
+
+        /* Pipeline visualization */
+        .pipeline-section {
+            background: var(--bg-alt);
+            padding: 6rem 3rem;
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+        }
+        .pipeline-inner {
+            max-width: 1200px; margin: 0 auto;
+        }
+        .pipeline-header {
+            margin-bottom: 3rem;
+        }
+        .pipeline-header .section-label { margin-bottom: 1rem; }
+        .pipeline-header h2 {
+            font-family: 'IBM Plex Serif', Georgia, serif;
+            font-size: 1.6rem; font-weight: 600; margin-bottom: 0.5rem;
+        }
+        .pipeline-header p {
+            font-size: 0.88rem; color: var(--text-muted);
+        }
+        #pipeline-canvas { display: block; max-width: 960px; margin: 0 auto; }
+
+        /* Spectrum */
+        .spectrum-section {
+            padding: 4rem 3rem;
+            text-align: center;
+            background: var(--bg-dark);
+        }
+        .spectrum-inner { max-width: 1200px; margin: 0 auto; }
+        #waveform-demo { max-width: 860px; height: 380px; margin: 0 auto 1rem; }
+        .spectrum-caption {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.7rem; color: rgba(255,255,255,0.3);
+        }
+
+        /* Benchmark */
+        .benchmark-section {
+            background: var(--bg-alt);
+            padding: 6rem 3rem;
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+        }
+        .benchmark-inner { max-width: 1200px; margin: 0 auto; }
+        .benchmark-header { margin-bottom: 3rem; }
+        .benchmark-header h2 {
+            font-family: 'IBM Plex Serif', Georgia, serif;
+            font-size: 1.8rem; font-weight: 600; margin-bottom: 0.8rem;
+        }
+        .benchmark-header p { font-size: 0.9rem; color: var(--text-secondary); max-width: 680px; line-height: 1.8; }
+        .benchmark-methodology {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.7rem; color: var(--text-muted);
+            padding: 1rem 1.5rem;
+            background: var(--bg);
+            border: 1px solid var(--border); border-radius: 4px;
+            margin-bottom: 3rem; line-height: 1.8;
+        }
+        .benchmark-table-wrap {
+            overflow-x: auto; margin-bottom: 2.5rem;
+        }
+        .benchmark-table-label {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.6rem; font-weight: 500;
+            letter-spacing: 0.15em; text-transform: uppercase;
+            color: var(--accent-light); margin-bottom: 0.8rem;
+        }
+        .bench-table {
+            width: 100%; border-collapse: collapse;
+            font-size: 0.82rem;
+        }
+        .bench-table thead th {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.68rem; font-weight: 600;
+            letter-spacing: 0.05em; text-transform: uppercase;
+            color: var(--text-muted);
+            padding: 0.8rem 1rem;
+            border-bottom: 2px solid var(--border-strong);
+            text-align: left;
+        }
+        .bench-table thead th.num { text-align: right; }
+        .bench-table tbody td {
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid var(--border);
+            color: var(--text-secondary);
+        }
+        .bench-table tbody td.num {
+            text-align: right;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.78rem;
+        }
+        .bench-table tbody td.model-name { font-weight: 600; color: var(--text); }
+        .bench-table tbody td.highlight {
+            color: var(--green); font-weight: 600;
+        }
+        .bench-table tbody td.savings {
+            color: var(--green); font-weight: 700;
+            font-family: 'IBM Plex Mono', monospace;
+        }
+        .bench-table tbody tr:hover { background: rgba(0,0,0,0.015); }
+        .bench-bar-section { margin-top: 3rem; }
+        #benchmark-chart { display: block; max-width: 860px; width: 100%; height: 320px; margin: 1.5rem auto 0; }
+        #ppl-params-chart { display: block; max-width: 860px; width: 100%; height: 420px; margin: 1.5rem auto 0; }
+        .bench-caveat {
+            margin-top: 3rem;
+            padding: 1.5rem;
+            border: 1px solid rgba(138, 32, 32, 0.15);
+            border-left: 3px solid var(--red);
+            background: var(--red-bg);
+            border-radius: 4px;
+        }
+        .bench-caveat-label {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.6rem; font-weight: 600;
+            letter-spacing: 0.12em; text-transform: uppercase;
+            color: var(--red); margin-bottom: 0.6rem;
+        }
+        .bench-caveat p {
+            font-size: 0.8rem; color: var(--text-secondary); line-height: 1.7; margin-bottom: 0.4rem;
+        }
+
+        /* Related Work */
+        .related-table {
+            width: 100%; border-collapse: collapse;
+            font-size: 0.82rem; margin-top: 2.5rem;
+        }
+        .related-table thead th {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.68rem; font-weight: 600;
+            letter-spacing: 0.05em; text-transform: uppercase;
+            color: var(--text-muted);
+            padding: 0.8rem 1rem;
+            border-bottom: 2px solid var(--border-strong);
+            text-align: left;
+        }
+        .related-table tbody td {
+            padding: 0.9rem 1rem;
+            border-bottom: 1px solid var(--border);
+            color: var(--text-secondary);
+            vertical-align: top;
+            line-height: 1.6;
+        }
+        .related-table tbody td:first-child {
+            font-weight: 600; color: var(--text);
+            white-space: nowrap;
+        }
+        .related-table tbody tr:hover { background: rgba(0,0,0,0.015); }
+        .related-distinction {
+            margin-top: 3rem;
+            padding: 2rem 2.5rem;
+            border: 1px solid rgba(26, 58, 138, 0.12);
+            border-left: 3px solid var(--accent);
+            background: var(--accent-muted);
+            border-radius: 4px;
+        }
+        .related-distinction h3 {
+            font-family: 'IBM Plex Serif', Georgia, serif;
+            font-size: 1rem; font-weight: 600; margin-bottom: 0.8rem;
+        }
+        .related-distinction p {
+            font-size: 0.85rem; color: var(--text-secondary);
+            line-height: 1.75; margin-bottom: 0.5rem;
+        }
+
+        /* Applications grid */
+        .apps-grid {
+            display: grid; grid-template-columns: repeat(3, 1fr);
+            gap: 1px; background: var(--border);
+            border: 1px solid var(--border); border-radius: 4px;
+            overflow: hidden; margin-top: 3.5rem;
+        }
+        .app-item {
+            background: var(--bg);
+            padding: 2.5rem;
+            transition: background 0.2s ease, transform 0.15s ease;
+        }
+        .app-item:hover { 
+            background: var(--bg-alt);
+            transform: translateY(-1px);
+        }
+        .app-number {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.65rem; font-weight: 500;
+            color: var(--accent-light);
+            margin-bottom: 1rem;
+        }
+        .app-item h3 {
+            font-size: 0.95rem; font-weight: 600;
+            margin-bottom: 0.6rem;
+        }
+        .app-item p {
+            font-size: 0.82rem; color: var(--text-secondary);
+            line-height: 1.7;
+        }
+
+        /* Domains */
+        .domains-row {
+            display: flex; gap: 0.5rem; flex-wrap: wrap;
+            margin-top: 2rem;
+        }
+        .domain-pill {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.7rem; font-weight: 500;
+            padding: 0.5rem 1rem;
+            border: 1px solid var(--border);
+            border-radius: 3px;
+            color: var(--text-secondary);
+            background: var(--bg);
+        }
+
+        /* Scale */
+        .scale-grid {
+            display: grid; grid-template-columns: repeat(3, 1fr);
+            gap: 1px; background: var(--border);
+            border: 1px solid var(--border); border-radius: 4px;
+            overflow: hidden; margin-top: 3rem;
+        }
+        .scale-item { background: var(--bg); padding: 2.5rem; text-align: center; }
+        .scale-value {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 2rem; font-weight: 700;
+            color: var(--accent); margin-bottom: 0.5rem;
+        }
+        .scale-label { font-size: 0.78rem; color: var(--text-secondary); line-height: 1.5; }
+
+        /* CTA */
+        .cta-section {
+            background: linear-gradient(160deg, var(--bg-dark) 0%, #0a1628 100%);
+            padding: 7rem 3rem;
+            position: relative;
+        }
+        .cta-section::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: radial-gradient(ellipse 50% 80% at 20% 50%, rgba(26, 58, 138, 0.08) 0%, transparent 70%);
+            pointer-events: none;
+        }
+        .cta-inner {
+            max-width: 1200px; margin: 0 auto;
+            display: grid; grid-template-columns: 1fr 1fr;
+            gap: 6rem;
+        }
+        .cta-left h2 {
+            font-family: 'IBM Plex Serif', Georgia, serif;
+            font-size: 2rem; font-weight: 600;
+            color: #fff; margin-bottom: 1.2rem; line-height: 1.25;
+        }
+        .cta-left p {
+            font-size: 0.95rem; color: rgba(255,255,255,0.55);
+            line-height: 1.85; margin-bottom: 2rem;
+        }
+        .cta-btn {
+            display: inline-block;
+            padding: 0.9rem 2.5rem; border-radius: 6px;
+            font-size: 0.82rem; font-weight: 600;
+            text-decoration: none; transition: all 0.25s ease;
+            font-family: inherit; letter-spacing: 0.02em;
+            background: #fff; color: var(--bg-dark);
+            box-shadow: 0 2px 12px rgba(255,255,255,0.1);
+        }
+        .cta-btn:hover { background: #f0f0f5; transform: translateY(-2px); box-shadow: 0 6px 24px rgba(255,255,255,0.15); }
+        .cta-btn-outline {
+            background: transparent; color: #fff;
+            border: 1px solid rgba(255,255,255,0.15);
+            margin-left: 1rem;
+        }
+        .cta-btn-outline:hover { border-color: rgba(255,255,255,0.4); background: rgba(255,255,255,0.03); }
+        .cta-right {
+            display: flex; flex-direction: column;
+            justify-content: center; gap: 2.5rem;
+        }
+        .cta-contact {}
+        .cta-contact-label {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.6rem; font-weight: 500;
+            letter-spacing: 0.15em; text-transform: uppercase;
+            color: rgba(255,255,255,0.3);
+            margin-bottom: 0.4rem;
+        }
+        .cta-contact-value {
+            font-size: 0.9rem;
+        }
+        .cta-contact-value a {
+            color: rgba(255,255,255,0.8); text-decoration: none;
+        }
+        .cta-contact-value a:hover { color: #fff; text-decoration: underline; }
+
+        /* Footer */
+        footer {
+            padding: 2rem 3rem;
+            border-top: 1px solid var(--border);
+            max-width: 1200px; margin: 0 auto;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        footer p { font-size: 0.7rem; color: var(--text-muted); }
+        footer a { color: var(--text-secondary); text-decoration: none; }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .nav-inner { padding: 0.9rem 1.5rem; }
+            .nav-title, .nav-link, .nav-status { display: none; }
+            .nav-hamburger { display: flex; }
+            .mobile-nav.open { display: flex; }
+            .hero { padding: 8rem 1.5rem 4rem; }
+            .section { padding: 4rem 1.5rem; }
+            .results-banner { padding: 3rem 1.5rem; }
+            .results-grid { grid-template-columns: repeat(3, 1fr); gap: 0; }
+            .result-item { padding: 1.5rem 1rem; border-left: none; border-bottom: 1px solid rgba(255,255,255,0.06); }
+            .two-col { grid-template-columns: 1fr; gap: 1.5rem; }
+            .apps-grid { grid-template-columns: 1fr; }
+            .scale-grid { grid-template-columns: 1fr; }
+            .cta-section { padding: 4rem 1.5rem; }
+            .cta-inner { grid-template-columns: 1fr; gap: 3rem; }
+            .pipeline-section { padding: 4rem 1.5rem; }
+            .spectrum-section { padding: 3rem 1.5rem; }
+            #waveform-demo { height: 240px; }
+            #benchmark-chart { height: 260px; }
+            #ppl-params-chart { height: 320px; }
+            .bench-table { font-size: 0.72rem; }
+            .bench-table thead th, .bench-table tbody td { padding: 0.5rem 0.4rem; }
+            .related-table { font-size: 0.72rem; }
+            .related-table thead th, .related-table tbody td { padding: 0.5rem 0.4rem; }
+            footer { flex-direction: column; gap: 0.5rem; padding: 2rem 1.5rem; }
+        }
+        @media (max-width: 500px) {
+            .results-grid { grid-template-columns: 1fr; }
+            .hero-meta { gap: 1.5rem; }
+            .hero h1 { font-size: 1.8rem; }
+            .hero-abstract { font-size: 0.88rem; }
+            #waveform-demo { height: 200px; }
+        }
+    
+        /* Animated waveform */
+        @keyframes waveShift {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+        .hero-waveform {
+            position: absolute;
+            bottom: 0; left: 0; right: 0;
+            height: 60px;
+            overflow: hidden;
+            opacity: 0.06;
+            pointer-events: none;
+        }
+        .hero-waveform svg {
+            width: 200%; height: 100%;
+            animation: waveShift 8s linear infinite;
+        }
+    
+    
+        .chart-card { margin-top: 2.5rem; border: 1px solid var(--border); border-radius: 4px; background: #fff; padding: 1.5rem 1.5rem 1rem; }
+        .chart-title { font-family: 'IBM Plex Mono', monospace; font-size: 0.6rem; font-weight: 500; letter-spacing: 0.15em;
+            text-transform: uppercase; color: var(--accent-light); margin-bottom: 0.8rem; }
+        .legend { display: flex; gap: 1.4rem; flex-wrap: wrap; font-size: 0.82rem; color: var(--text-secondary); margin-bottom: 0.6rem; }
+        .legend span { display: inline-flex; align-items: center; gap: 0.45rem; }
+        .legend i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+        .chart-card svg { width: 100%; height: auto; display: block; overflow: visible; }
+        .chart-card svg text { font-family: 'IBM Plex Sans', sans-serif; }
+        .chart-card .mark { transition: opacity 0.15s ease; }
+        .chart-card svg:hover .mark { opacity: 0.55; }
+        .chart-card svg .mark:hover { opacity: 1; }
+        .chart-note { font-size: 0.78rem; color: var(--text-muted); margin-top: 0.4rem; }
+        .bench-table tbody td.worse { color: var(--text-muted); }
+        .method-list { list-style: none; margin-top: 1rem; }
+        .method-list li { padding: 0.55rem 0 0.55rem 1.2rem; position: relative; color: var(--text-secondary); font-size: 0.92rem; border-bottom: 1px solid var(--border); }
+        .method-list li:last-child { border-bottom: none; }
+        .method-list li::before { content: ''; position: absolute; left: 0; top: 1.15rem; width: 6px; height: 6px; border-radius: 1px; background: var(--accent-light); }
+        @media (max-width: 900px) { .chart-card { padding: 1rem 0.8rem 0.8rem; }
+            .results-grid .result-item, .results-grid .result-item:first-child { padding-left: 0; padding-right: 0; } }
+        @media (max-width: 600px) { .chart-card svg text { font-size: 25px; } .chart-card svg text.ax { font-size: 21px; } .chart-card svg text.ax-y { display: none; } }
+    </style>
 </head>
 <body>
-<nav><div class="wrap">
-  <a class="logo" href="/">SparseWave</a>
-  <a class="btn btn-primary" href="#contact">Contact</a>
-</div></nav>
-
-<header class="hero">
-  <canvas id="wave" aria-hidden="true"></canvas>
-  <div class="wrap">
-    <div class="kicker">Patent pending</div>
-    <h1>Long-context language models at <span>a fraction of the energy</span></h1>
-    <p class="lede">SparseWave is a new language model architecture built on frequency-domain representations. At 32k tokens of context it generates text with 62% less GPU energy per token than a standard transformer of the same size, and serves 3.8x as many users at once on one GPU.</p>
-    <div class="cta">
-      <a class="btn btn-primary" href="#energy">See the measurements</a>
-      <a class="btn btn-ghost" href="#contact">Licensing</a>
+    <nav>
+        <div class="nav-inner">
+            <div class="nav-brand">
+                <a href="/" class="nav-logo" style="text-decoration:none;color:inherit">SparseWave</a>
+                <div class="nav-divider"></div>
+                <div class="nav-title">Frequency-domain language models</div>
+            </div>
+            <div class="nav-right">
+                <a href="#results" class="nav-link">Results</a><a href="#energy" class="nav-link">Energy</a><a href="#context" class="nav-link">Long Context</a><a href="#applications" class="nav-link">Applications</a><a href="#method" class="nav-link">Method</a><a href="#contact" class="nav-link">Contact</a>
+                <div class="nav-status">Patent Pending</div>
+                <button class="nav-hamburger" id="navHamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+            </div>
+        </div>
+    </nav>
+    <div class="mobile-nav" id="mobileNav">
+        <a href="#results">Results</a><a href="#energy">Energy</a><a href="#context">Long Context</a><a href="#applications">Applications</a><a href="#method">Method</a><a href="#contact">Contact</a>
+        <div class="nav-status-mobile">Patent Pending</div>
     </div>
-    <div class="tiles">
-      <div class="tile"><div class="num">0.38x</div><div class="what">Energy per generated token at 32k context</div><div class="sub">62% less than a standard transformer of the same size</div></div>
-      <div class="tile"><div class="num">0.47x</div><div class="what">Energy per generated token at 8k context</div><div class="sub">53% less</div></div>
-      <div class="tile"><div class="num">3.8x</div><div class="what">Users served at once on one GPU at 32k context</div><div class="sub">184 requests at a time vs 48</div></div>
+
+    <div class="hero">
+        <div class="hero-waveform"><svg viewBox="0 0 2400 60" preserveAspectRatio="none"><path d="M0,30 Q50,5 100,30 Q150,55 200,30 Q250,5 300,30 Q350,55 400,30 Q450,5 500,30 Q550,55 600,30 Q650,5 700,30 Q750,55 800,30 Q850,5 900,30 Q950,55 1000,30 Q1050,5 1100,30 Q1150,55 1200,30 Q1250,5 1300,30 Q1350,55 1400,30 Q1450,5 1500,30 Q1550,55 1600,30 Q1650,5 1700,30 Q1750,55 1800,30 Q1850,5 1900,30 Q1950,55 2000,30 Q2050,5 2100,30 Q2150,55 2200,30 Q2250,5 2300,30 Q2350,55 2400,30" fill="none" stroke="#1a3a8a" stroke-width="2"/></svg></div>
+        <div class="hero-label">SparseWave</div>
+        <h1>Language Models That Think in Frequencies</h1>
+        <p class="hero-abstract">
+            SparseWave is a new language model architecture built on frequency-domain representations.
+            Measured head to head against a standard transformer of the same size, trained on the same data and run on the
+            same GPU, it writes long-context text with 62% less GPU energy per token, serves
+            3.8 times as many users at once, and keeps learning from a document's earlier
+            text long after the standard model stops.
+        </p>
+        <div class="hero-meta">
+            <div class="hero-meta-item"><div class="hero-meta-label">Status</div><div class="hero-meta-value">Active research, 1.3B scale next</div></div>
+            <div class="hero-meta-item"><div class="hero-meta-label">IP Protection</div><div class="hero-meta-value">U.S. patent pending, filed March 2026</div></div>
+            <div class="hero-meta-item"><div class="hero-meta-label">Availability</div><div class="hero-meta-value">Licensing &amp; Partnership</div></div>
+        </div>
     </div>
-  </div>
-</header>
 
-<section id="energy"><div class="wrap">
-  <div class="label">Energy</div>
-  <h2>Measured energy, same work, same size</h2>
-  <p>Each number is SparseWave divided by the standard transformer. Below 1.00x means SparseWave uses less energy. For users served at once, higher is better.</p>
-  <div class="table-wrap"><table class="energy">
-    <thead><tr><th>Context</th><th>Generating, full load</th><th>Users served at once</th><th>Generating, one user</th><th>Reading the prompt</th></tr></thead>
-    <tbody>
-      <tr><td>2k<span class="m-hide"> tokens</span></td><td class="good">0.90x</td><td class="good">1.56x</td><td class="weak">1.13x</td><td class="weak">1.09x</td></tr>
-      <tr><td>8k<span class="m-hide"> tokens</span></td><td class="good">0.47x</td><td class="good">3.48x</td><td class="weak">1.08x</td><td class="weak">1.06x</td></tr>
-      <tr><td>32k<span class="m-hide"> tokens</span></td><td class="good">0.38x</td><td class="good">3.83x</td><td class="good">0.54x</td><td class="good">0.84x</td></tr>
-    </tbody>
-  </table></div>
-  <p class="note">Where SparseWave costs more: serving a single user at 2k and 8k context (8% to 13% more), and reading 2k and 8k prompts (6% to 9% more). Counting both reading the prompt and writing the answer at full load, a request costs less on SparseWave once the answer passes 257 tokens with a 2k prompt, 33 tokens with an 8k prompt, and from the first token with a 32k prompt.</p>
-</div></section>
+    <hr class="section-divider">
 
-<section id="context"><div class="wrap">
-  <div class="label">Long documents</div>
-  <h2>It keeps using the whole document</h2>
-  <p>Both models were trained on 16k-token windows, then scored on the last 4,096 tokens of 32k-token research papers and books while given more and more of the earlier text. Each number is how much lower the model's perplexity is than with no earlier text. Higher is better.</p>
-  <div class="table-wrap"><table>
-    <thead><tr><th>Earlier text given</th><th>Standard transformer</th><th>SparseWave</th></tr></thead>
-    <tbody>
-      <tr><td>1k tokens</td><td>6.0%</td><td>5.4%</td></tr>
-      <tr><td>4k tokens</td><td>8.1%</td><td>7.5%</td></tr>
-      <tr><td>16k tokens</td><td class="weak">5.4%</td><td class="good">8.7%</td></tr>
-      <tr><td>28k tokens</td><td class="weak">13.2% worse</td><td class="good">6.9%</td></tr>
-    </tbody>
-  </table></div>
-  <p class="note">The standard transformer stops gaining after about 4k tokens of earlier text and gets worse past its training length. SparseWave keeps gaining out to 16k tokens and still gains at 28k.</p>
-</div></section>
+    <div class="results-banner" id="results">
+        <div class="results-inner">
+            <div class="results-label">Measured Results, December 2026</div>
+            <div class="results-grid">
+                <div class="result-item">
+                    <div class="result-value">62<span class="result-unit">%</span></div>
+                    <div class="result-label">Less GPU energy per generated token at 32k context</div>
+                    <div class="result-context">0.19 J vs 0.50 J per token at full load</div>
+                </div>
+                <div class="result-item">
+                    <div class="result-value">3.8<span class="result-unit">x</span></div>
+                    <div class="result-label">More users served at once on one GPU at 32k context</div>
+                    <div class="result-context">184 requests at a time vs 48</div>
+                </div>
+                <div class="result-item">
+                    <div class="result-value">53<span class="result-unit">%</span></div>
+                    <div class="result-label">Less GPU energy per generated token at 8k context</div>
+                    <div class="result-context">0.060 J vs 0.127 J per token</div>
+                </div>
+                <div class="result-item">
+                    <div class="result-value">16<span class="result-unit">k</span></div>
+                    <div class="result-label">Tokens of earlier text still improving prediction</div>
+                    <div class="result-context">The standard transformer stops gaining at 4k</div>
+                </div>
+                <div class="result-item">
+                    <div class="result-value">86<span class="result-unit">kWh</span></div>
+                    <div class="result-label">Saved per billion tokens generated at 32k context</div>
+                    <div class="result-context">52 kWh vs 138 kWh at full load</div>
+                </div>
+            </div>
+        </div>
+    </div>
 
-<section id="method"><div class="wrap">
-  <div class="label">Method</div>
-  <h2>How it was measured</h2>
-  <ul class="method">
-    <li>Two language models of about 400M parameters, trained from scratch on the same data with the same tokenizer: SparseWave, and a standard transformer with grouped-query attention. Parameter counts match within 0.01%.</li>
-    <li>Energy is GPU board energy read from NVIDIA's management library (NVML) on an NVIDIA A40 in bf16, idle power included. Each request writes 256 tokens. Full load is the largest batch each model fits in GPU memory; one user is batch 1.</li>
-    <li>Long documents are held-out arXiv papers and Project Gutenberg books (PG-19), 16 documents of each.</li>
-    <li>Our own measurements, December 2026. Training at 1.3B parameters is next.</li>
-  </ul>
-</div></section>
+    <div class="section" id="research">
+        <div class="section-label">Research Overview</div>
+        <h2>Long Context Is Where Language Models Get Expensive</h2>
+        <p class="lead">
+            Every token a model writes looks back over everything before it. As prompts grow from a few pages to whole
+            documents, energy per token and memory per user climb, and fewer users fit on each GPU. SparseWave was built
+            for exactly this regime.
+        </p>
+        <div class="two-col">
+            <div class="col-card problem">
+                <div class="col-card-label">Current Paradigm</div>
+                <h3>Standard Transformer</h3>
+                <p>At 32k tokens of context, a 400M-parameter standard transformer on one NVIDIA A40 spends 0.50 J per
+                   generated token and fits 48 requests at a time.</p>
+                <ul>
+                    <li>Energy per token grows 16x from 2k to 32k context</li>
+                    <li>Users per GPU fall from 800 to 48</li>
+                    <li>Stops gaining from earlier text after about 4k tokens</li>
+                    <li>Gets worse past its 16k training length</li>
+                </ul>
+            </div>
+            <div class="col-card solution">
+                <div class="col-card-label">SparseWave</div>
+                <h3>Frequency-Domain Architecture</h3>
+                <p>Same size, same data, same tokenizer, same GPU. At 32k tokens of context SparseWave spends 0.19 J per
+                   generated token and fits 184 requests at a time.</p>
+                <ul>
+                    <li>Energy per token grows only 7x from 2k to 32k context</li>
+                    <li>Users per GPU fall from 1,248 to 184</li>
+                    <li>Keeps gaining from earlier text out to 16k tokens</li>
+                    <li>Still gains at 28k, past its training length</li>
+                </ul>
+            </div>
+        </div>
+    </div>
 
-<section id="contact" class="contact"><div class="wrap">
-  <div class="label">Licensing</div>
-  <h2>Licensing and research partnerships</h2>
-  <p>SparseWave is available for licensing and research partnerships. Patent pending.</p>
-  <a class="btn btn-primary" href="mailto:joshuapageau@gmail.com?subject=SparseWave%20Inquiry">Contact for details</a>
-</div></section>
+    <div class="section" id="energy">
+        <div class="section-label">Energy Benchmark</div>
+        <h2>Energy per Generated Token</h2>
+        <p class="lead">
+            GPU board energy for the same work on the same GPU. Full load means each model serves as many requests at once
+            as fit in GPU memory, which is how inference runs in production.
+        </p>
+        <div class="chart-card">
+            <div class="chart-title">Energy per generated token at full load (lower is better)</div>
+            <div class="legend"><span><i style="background:#eb6834"></i>Standard transformer</span><span><i style="background:#2a5cc7"></i>SparseWave</span></div>
+            <svg viewBox="0 0 720 350" role="img" aria-label="Energy per generated token at full load, by context length"><line x1="70" x2="708" y1="280.0" y2="280.0" stroke="rgba(0,0,0,0.18)"/><text x="62" y="284.0" text-anchor="end" font-size="11" fill="#8a8aa0">0</text><line x1="70" x2="708" y1="230.0" y2="230.0" stroke="rgba(0,0,0,0.06)"/><text x="62" y="234.0" text-anchor="end" font-size="11" fill="#8a8aa0">100</text><line x1="70" x2="708" y1="180.0" y2="180.0" stroke="rgba(0,0,0,0.06)"/><text x="62" y="184.0" text-anchor="end" font-size="11" fill="#8a8aa0">200</text><line x1="70" x2="708" y1="130.0" y2="130.0" stroke="rgba(0,0,0,0.06)"/><text x="62" y="134.0" text-anchor="end" font-size="11" fill="#8a8aa0">300</text><line x1="70" x2="708" y1="80.0" y2="80.0" stroke="rgba(0,0,0,0.06)"/><text x="62" y="84.0" text-anchor="end" font-size="11" fill="#8a8aa0">400</text><line x1="70" x2="708" y1="30.0" y2="30.0" stroke="rgba(0,0,0,0.06)"/><text x="62" y="34.0" text-anchor="end" font-size="11" fill="#8a8aa0">500</text><text class="ax ax-y" x="16" y="155" transform="rotate(-90 16 155)" text-anchor="middle" font-size="11" fill="#8a8aa0">mJ per token</text><g class="mark"><title>Standard transformer, 2k context: 31 mJ per token</title><rect x="107.5" y="30" width="71.8" height="250" fill="transparent"/><path d="M111.5,280.0 L111.5,268.4 Q111.5,264.4 115.5,264.4 L171.3,264.4 Q175.3,264.4 175.3,268.4 L175.3,280.0 Z" fill="#eb6834"/><text x="143.4" y="257.4" text-anchor="middle" font-size="12" font-weight="600" fill="#1a1a2e">31</text></g><g class="mark"><title>SparseWave, 2k context: 28 mJ per token</title><rect x="173.3" y="30" width="71.8" height="250" fill="transparent"/><path d="M177.3,280.0 L177.3,270.0 Q177.3,266.0 181.3,266.0 L237.1,266.0 Q241.1,266.0 241.1,270.0 L241.1,280.0 Z" fill="#2a5cc7"/><text x="209.2" y="259.0" text-anchor="middle" font-size="12" font-weight="600" fill="#1a1a2e">28</text></g><text x="176.3" y="306" text-anchor="middle" font-size="12" fill="#4a4a65">2k context</text><text x="176.3" y="334" text-anchor="middle" font-size="12" font-weight="600" fill="#0a7c50">10% less</text><g class="mark"><title>Standard transformer, 8k context: 127 mJ per token</title><rect x="320.2" y="30" width="71.8" height="250" fill="transparent"/><path d="M324.2,280.0 L324.2,220.4 Q324.2,216.4 328.2,216.4 L384.0,216.4 Q388.0,216.4 388.0,220.4 L388.0,280.0 Z" fill="#eb6834"/><text x="356.1" y="209.4" text-anchor="middle" font-size="12" font-weight="600" fill="#1a1a2e">127</text></g><g class="mark"><title>SparseWave, 8k context: 60 mJ per token</title><rect x="386.0" y="30" width="71.8" height="250" fill="transparent"/><path d="M390.0,280.0 L390.0,254.1 Q390.0,250.1 394.0,250.1 L449.8,250.1 Q453.8,250.1 453.8,254.1 L453.8,280.0 Z" fill="#2a5cc7"/><text x="421.9" y="243.1" text-anchor="middle" font-size="12" font-weight="600" fill="#1a1a2e">60</text></g><text x="389.0" y="306" text-anchor="middle" font-size="12" fill="#4a4a65">8k context</text><text x="389.0" y="334" text-anchor="middle" font-size="12" font-weight="600" fill="#0a7c50">53% less</text><g class="mark"><title>Standard transformer, 32k context: 495 mJ per token</title><rect x="532.9" y="30" width="71.8" height="250" fill="transparent"/><path d="M536.9,280.0 L536.9,36.3 Q536.9,32.3 540.9,32.3 L596.7,32.3 Q600.7,32.3 600.7,36.3 L600.7,280.0 Z" fill="#eb6834"/><text x="568.8" y="25.3" text-anchor="middle" font-size="12" font-weight="600" fill="#1a1a2e">495</text></g><g class="mark"><title>SparseWave, 32k context: 186 mJ per token</title><rect x="598.7" y="30" width="71.8" height="250" fill="transparent"/><path d="M602.7,280.0 L602.7,191.0 Q602.7,187.0 606.7,187.0 L662.5,187.0 Q666.5,187.0 666.5,191.0 L666.5,280.0 Z" fill="#2a5cc7"/><text x="634.6" y="180.0" text-anchor="middle" font-size="12" font-weight="600" fill="#1a1a2e">186</text></g><text x="601.7" y="306" text-anchor="middle" font-size="12" fill="#4a4a65">32k context</text><text x="601.7" y="334" text-anchor="middle" font-size="12" font-weight="600" fill="#0a7c50">62% less</text></svg>
+            <div class="chart-note">Millijoules per token, about 400M-parameter models, one NVIDIA A40, bf16, 256 tokens written per request.</div>
+        </div>
+        <div class="benchmark-table-wrap" style="margin-top:3rem">
+            <div class="benchmark-table-label">Energy per generated token, full load</div>
+            <table class="bench-table">
+                <thead><tr><th>Context</th><th class="num">Standard</th><th class="num">SparseWave</th><th class="num">Ratio</th><th class="num">Saved</th></tr></thead>
+                <tbody><tr><td class="model-name">2k tokens</td><td class="num">0.031 J</td><td class="num">0.028 J</td><td class="num">0.90x</td><td class="num savings">10%</td></tr><tr><td class="model-name">8k tokens</td><td class="num">0.127 J</td><td class="num">0.060 J</td><td class="num">0.47x</td><td class="num savings">53%</td></tr><tr><td class="model-name">32k tokens</td><td class="num">0.495 J</td><td class="num">0.186 J</td><td class="num">0.38x</td><td class="num savings">62%</td></tr></tbody>
+            </table>
+        </div>
+        <div class="benchmark-table-wrap" style="margin-top:3rem">
+            <div class="benchmark-table-label">Users served at once on one GPU (NVIDIA A40, 48 GB)</div>
+            <table class="bench-table">
+                <thead><tr><th>Context</th><th class="num">Standard</th><th class="num">SparseWave</th><th class="num">More users</th></tr></thead>
+                <tbody><tr><td class="model-name">2k tokens</td><td class="num">800</td><td class="num">1,248</td><td class="num savings">1.56x</td></tr><tr><td class="model-name">8k tokens</td><td class="num">200</td><td class="num">696</td><td class="num savings">3.48x</td></tr><tr><td class="model-name">32k tokens</td><td class="num">48</td><td class="num">184</td><td class="num savings">3.83x</td></tr></tbody>
+            </table>
+        </div>
+        <div class="benchmark-table-wrap" style="margin-top:3rem">
+            <div class="benchmark-table-label">GPU energy per billion generated tokens, full load</div>
+            <table class="bench-table">
+                <thead><tr><th>Context</th><th class="num">Standard</th><th class="num">SparseWave</th><th class="num">Saved</th></tr></thead>
+                <tbody><tr><td class="model-name">2k tokens</td><td class="num">8.7 kWh</td><td class="num">7.8 kWh</td><td class="num savings">0.9 kWh</td></tr><tr><td class="model-name">8k tokens</td><td class="num">35.3 kWh</td><td class="num">16.6 kWh</td><td class="num savings">18.7 kWh</td></tr><tr><td class="model-name">32k tokens</td><td class="num">137.6 kWh</td><td class="num">51.7 kWh</td><td class="num savings">85.9 kWh</td></tr></tbody>
+            </table>
+        </div>
+        <div class="benchmark-table-wrap" style="margin-top:3rem">
+            <div class="benchmark-table-label">Whole request: reading the prompt and writing the answer (SparseWave / standard)</div>
+            <table class="bench-table">
+                <thead><tr><th>Prompt</th><th class="num">Reading the prompt</th><th class="num">Writing, one user</th><th class="num">Cheaper after (full load)</th></tr></thead>
+                <tbody><tr><td class="model-name">2k tokens</td><td class="num worse">1.09x</td><td class="num worse">1.13x</td><td class="num">257 tokens</td></tr><tr><td class="model-name">8k tokens</td><td class="num worse">1.06x</td><td class="num worse">1.08x</td><td class="num">33 tokens</td></tr><tr><td class="model-name">32k tokens</td><td class="num">0.84x</td><td class="num">0.54x</td><td class="num savings">first token</td></tr></tbody>
+            </table>
+        </div>
+        <div class="bench-caveat">
+            <div class="bench-caveat-label">Where SparseWave costs more</div>
+            <p>Reading a 2k or 8k prompt takes 6% to 9% more energy on SparseWave, and serving a single user at 2k or 8k
+               context takes 8% to 13% more. At full load this is repaid once the answer passes 257 tokens
+               (2k prompt) or 33 tokens (8k prompt). At 32k context SparseWave uses less energy on every
+               measure. These results are at about 400M parameters; the 1.3B comparison is next.</p>
+        </div>
+    </div>
 
-<footer><div class="wrap">
-  <span>&copy; 2026 SparseWave</span>
-  <span>Patent pending</span>
-</div></footer>
+    <div class="section" id="context">
+        <div class="section-label">Long Documents</div>
+        <h2>It Keeps Using the Whole Document</h2>
+        <p class="lead">
+            Both models were trained on 16k-token windows, then scored on the last 4,096 tokens of 32k-token research
+            papers and books while given more and more of the earlier text. The measure is how much lower each model's
+            perplexity is than with no earlier text.
+        </p>
+        <div class="chart-card">
+            <div class="chart-title">Perplexity improvement from earlier text (higher is better)</div>
+            <div class="legend"><span><i style="background:#eb6834"></i>Standard transformer</span><span><i style="background:#2a5cc7"></i>SparseWave</span></div>
+            <svg viewBox="0 0 720 340" role="img" aria-label="Perplexity improvement from earlier text, by amount of earlier text"><line x1="70" x2="470" y1="276.0" y2="276.0" stroke="rgba(0,0,0,0.06)"/><text x="62" y="280.0" text-anchor="end" font-size="11" fill="#8a8aa0">-15%</text><line x1="70" x2="470" y1="224.8" y2="224.8" stroke="rgba(0,0,0,0.06)"/><text x="62" y="228.8" text-anchor="end" font-size="11" fill="#8a8aa0">-10%</text><line x1="70" x2="470" y1="173.6" y2="173.6" stroke="rgba(0,0,0,0.06)"/><text x="62" y="177.6" text-anchor="end" font-size="11" fill="#8a8aa0">-5%</text><line x1="70" x2="470" y1="122.4" y2="122.4" stroke="rgba(0,0,0,0.25)"/><text x="62" y="126.4" text-anchor="end" font-size="11" fill="#8a8aa0">0%</text><line x1="70" x2="470" y1="71.2" y2="71.2" stroke="rgba(0,0,0,0.06)"/><text x="62" y="75.2" text-anchor="end" font-size="11" fill="#8a8aa0">+5%</text><line x1="70" x2="470" y1="20.0" y2="20.0" stroke="rgba(0,0,0,0.06)"/><text x="62" y="24.0" text-anchor="end" font-size="11" fill="#8a8aa0">+10%</text><text x="70.0" y="302" text-anchor="middle" font-size="12" fill="#4a4a65">0</text><text x="170.0" y="302" text-anchor="middle" font-size="12" fill="#4a4a65">1k</text><text x="270.0" y="302" text-anchor="middle" font-size="12" fill="#4a4a65">4k</text><text x="370.0" y="302" text-anchor="middle" font-size="12" fill="#4a4a65">16k</text><text x="470.0" y="302" text-anchor="middle" font-size="12" fill="#4a4a65">28k</text><text class="ax" x="270" y="334" text-anchor="middle" font-size="11" fill="#8a8aa0">earlier text given (tokens)</text><polyline points="70.0,122.4 170.0,59.9 270.0,40.5 370.0,67.1 470.0,257.6" fill="none" stroke="#eb6834" stroke-width="2" stroke-linejoin="round"/><g class="mark"><title>Standard transformer, 0 tokens of earlier text: +0.0%</title><circle cx="70.0" cy="122.4" r="12" fill="transparent"/><circle cx="70.0" cy="122.4" r="4" fill="#eb6834" stroke="#fff" stroke-width="2"/></g><g class="mark"><title>Standard transformer, 1k tokens of earlier text: +6.1%</title><circle cx="170.0" cy="59.9" r="12" fill="transparent"/><circle cx="170.0" cy="59.9" r="4" fill="#eb6834" stroke="#fff" stroke-width="2"/></g><g class="mark"><title>Standard transformer, 4k tokens of earlier text: +8.0%</title><circle cx="270.0" cy="40.5" r="12" fill="transparent"/><circle cx="270.0" cy="40.5" r="4" fill="#eb6834" stroke="#fff" stroke-width="2"/></g><g class="mark"><title>Standard transformer, 16k tokens of earlier text: +5.4%</title><circle cx="370.0" cy="67.1" r="12" fill="transparent"/><circle cx="370.0" cy="67.1" r="4" fill="#eb6834" stroke="#fff" stroke-width="2"/></g><g class="mark"><title>Standard transformer, 28k tokens of earlier text: -13.2%</title><circle cx="470.0" cy="257.6" r="12" fill="transparent"/><circle cx="470.0" cy="257.6" r="4" fill="#eb6834" stroke="#fff" stroke-width="2"/></g><text x="480.0" y="261.6" font-size="12" font-weight="600" fill="#1a1a2e">Standard -13.2%</text><polyline points="70.0,122.4 170.0,68.1 270.0,45.6 370.0,33.3 470.0,51.7" fill="none" stroke="#2a5cc7" stroke-width="2" stroke-linejoin="round"/><g class="mark"><title>SparseWave, 0 tokens of earlier text: +0.0%</title><circle cx="70.0" cy="122.4" r="12" fill="transparent"/><circle cx="70.0" cy="122.4" r="4" fill="#2a5cc7" stroke="#fff" stroke-width="2"/></g><g class="mark"><title>SparseWave, 1k tokens of earlier text: +5.3%</title><circle cx="170.0" cy="68.1" r="12" fill="transparent"/><circle cx="170.0" cy="68.1" r="4" fill="#2a5cc7" stroke="#fff" stroke-width="2"/></g><g class="mark"><title>SparseWave, 4k tokens of earlier text: +7.5%</title><circle cx="270.0" cy="45.6" r="12" fill="transparent"/><circle cx="270.0" cy="45.6" r="4" fill="#2a5cc7" stroke="#fff" stroke-width="2"/></g><g class="mark"><title>SparseWave, 16k tokens of earlier text: +8.7%</title><circle cx="370.0" cy="33.3" r="12" fill="transparent"/><circle cx="370.0" cy="33.3" r="4" fill="#2a5cc7" stroke="#fff" stroke-width="2"/></g><g class="mark"><title>SparseWave, 28k tokens of earlier text: +6.9%</title><circle cx="470.0" cy="51.7" r="12" fill="transparent"/><circle cx="470.0" cy="51.7" r="4" fill="#2a5cc7" stroke="#fff" stroke-width="2"/></g><text x="480.0" y="55.7" font-size="12" font-weight="600" fill="#1a1a2e">SparseWave +6.9%</text></svg>
+            <div class="chart-note">Held-out arXiv papers and Project Gutenberg books (PG-19), 16 documents of each.</div>
+        </div>
+        <div class="benchmark-table-wrap" style="margin-top:3rem">
+            <div class="benchmark-table-label">Perplexity improvement vs no earlier text</div>
+            <table class="bench-table">
+                <thead><tr><th>Earlier text given</th><th class="num">Standard</th><th class="num">SparseWave</th></tr></thead>
+                <tbody><tr><td class="model-name">1k tokens</td><td class="num">6.1%</td><td class="num">5.3%</td></tr><tr><td class="model-name">4k tokens</td><td class="num">8.0%</td><td class="num">7.5%</td></tr><tr><td class="model-name">16k tokens</td><td class="num">5.4%</td><td class="num savings">8.7%</td></tr><tr><td class="model-name">28k tokens</td><td class="num worse">13.2% worse</td><td class="num savings">6.9%</td></tr></tbody>
+            </table>
+        </div>
+        <p class="lead" style="margin-top:2rem">The standard transformer stops gaining after about 4k tokens of earlier text
+            and gets worse past its training length. SparseWave keeps gaining out to 16k tokens and still gains at 28k.</p>
+    </div>
 
-<script>
-(function () {
-  var c = document.getElementById('wave');
-  if (!c || !c.getContext) return;
-  var ctx = c.getContext('2d');
-  var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var t = 0;
-  function size() { var r = c.getBoundingClientRect(); c.width = r.width * (window.devicePixelRatio || 1); c.height = r.height * (window.devicePixelRatio || 1); }
-  function draw() {
-    var w = c.width, h = c.height;
-    ctx.clearRect(0, 0, w, h);
-    var waves = [[0.012, 0.18, '#6366f1', 1], [0.019, 0.11, '#8b5cf6', 1.6], [0.007, 0.07, '#a78bfa', 0.7]];
-    waves.forEach(function (wv) {
-      ctx.beginPath();
-      for (var x = 0; x <= w; x += 4) {
-        var y = h * 0.62 + Math.sin(x * wv[0] / (window.devicePixelRatio || 1) + t * wv[3]) * h * wv[1];
-        if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-      }
-      ctx.strokeStyle = wv[2];
-      ctx.lineWidth = 2 * (window.devicePixelRatio || 1);
-      ctx.stroke();
-    });
-    if (!still) { t += 0.012; requestAnimationFrame(draw); }
-  }
-  size(); window.addEventListener('resize', size); draw();
-})();
-</script>
+    <div class="section" id="applications">
+        <div class="section-label">Applications</div>
+        <h2>Where It Matters</h2>
+        <div class="apps-grid">
+            <div class="app-item"><div class="app-number">01</div><h3>Long-Document Assistants</h3><p>Contracts, research papers, codebases and manuals run at 8k to 32k tokens of context, exactly where SparseWave's energy advantage is largest.</p></div>
+            <div class="app-item"><div class="app-number">02</div><h3>High-Volume Inference</h3><p>3.8 times as many requests at once on the same GPU at 32k context means fewer GPUs for the same traffic.</p></div>
+            <div class="app-item"><div class="app-number">03</div><h3>Power-Limited Data Centers</h3><p>Where power, not chips, is the limit, 62% less energy per generated token at 32k context means more tokens from the same power budget.</p></div>
+            <div class="app-item"><div class="app-number">04</div><h3>Agents and Long Sessions</h3><p>Agent loops and long conversations carry growing histories. SparseWave's energy per token grows 7x from 2k to 32k context; the standard model's grows 16x.</p></div>
+            <div class="app-item"><div class="app-number">05</div><h3>Full-Document Context</h3><p>SparseWave keeps improving its predictions from up to 16k tokens of earlier text, where the standard transformer stops gaining after 4k.</p></div>
+            <div class="app-item"><div class="app-number">06</div><h3>Path to Scale</h3><p>Results here are at about 400M parameters. Training at 1.3B parameters is next, with the same head-to-head measurements.</p></div>
+        </div>
+    </div>
+
+    <div class="section" id="method">
+        <div class="section-label">Methodology</div>
+        <h2>How It Was Measured</h2>
+        <div class="two-col">
+            <div class="col-card solution">
+                <div class="col-card-label">Models</div>
+                <h3>Same Size, Same Data</h3>
+                <ul class="method-list">
+                    <li>Two language models of about 400M parameters, trained from scratch</li>
+                    <li>SparseWave, and a standard transformer with grouped-query attention</li>
+                    <li>Parameter counts match within 0.01%</li>
+                    <li>Same training data, same tokenizer, same 16k-token training windows</li>
+                </ul>
+            </div>
+            <div class="col-card solution">
+                <div class="col-card-label">Measurements</div>
+                <h3>GPU Energy and Prediction</h3>
+                <ul class="method-list">
+                    <li>GPU board energy from NVIDIA's management library (NVML), idle power included</li>
+                    <li>One NVIDIA A40, bf16, 256 tokens written per request</li>
+                    <li>Full load: the largest batch each model fits in memory; one user: batch 1</li>
+                    <li>Long documents: held-out arXiv papers and PG-19 books, 16 of each</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="cta-section" id="contact">
+        <div class="cta-inner">
+            <div class="cta-left">
+                <h2>Licensing &amp; Research Partnership</h2>
+                <p>SparseWave is protected by a pending U.S. patent and is available for licensing. We welcome discussions
+                   with organizations interested in evaluating, integrating, or extending this technology.</p>
+                <div>
+                    <a href="mailto:joshuapageau@gmail.com?subject=SparseWave%20Inquiry" class="cta-btn">Get in Touch</a>
+                    <a href="#energy" class="cta-btn cta-btn-outline">See the Results</a>
+                </div>
+            </div>
+            <div class="cta-right">
+                <div class="cta-contact"><div class="cta-contact-label">General Inquiries</div><div class="cta-contact-value"><a href="mailto:joshuapageau@gmail.com?subject=SparseWave%20Inquiry">Send an email</a></div></div>
+                <div class="cta-contact"><div class="cta-contact-label">Patent Status</div><div class="cta-contact-value"><a href="#contact">U.S. patent pending, March 2026</a></div></div>
+                <div class="cta-contact"><div class="cta-contact-label">Location</div><div class="cta-contact-value"><a href="#contact">United States</a></div></div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2026 SparseWave. All rights reserved.</p>
+        <p>Patent pending. U.S. patent application filed March 2026.</p>
+    </footer>
+
+    <script>
+        (function() {
+            var hamburger = document.getElementById('navHamburger');
+            var mobileNav = document.getElementById('mobileNav');
+            if (hamburger && mobileNav) {
+                hamburger.addEventListener('click', function() {
+                    hamburger.classList.toggle('open');
+                    mobileNav.classList.toggle('open');
+                });
+                mobileNav.querySelectorAll('a').forEach(function(link) {
+                    link.addEventListener('click', function() {
+                        hamburger.classList.remove('open');
+                        mobileNav.classList.remove('open');
+                    });
+                });
+            }
+        })();
+    </script>
 </body>
 </html>
