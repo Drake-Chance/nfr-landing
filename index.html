@@ -1,57 +1,198 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SparseWave</title>
-    <link rel="icon" type="image/x-icon" href="/favicon.ico">
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body {
-            font-family: 'IBM Plex Sans', sans-serif;
-            background: #0a0a12;
-            color: #e0e0e8;
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-        .container { text-align: center; padding: 2rem; }
-        h1 {
-            font-size: 3rem;
-            font-weight: 700;
-            letter-spacing: -0.02em;
-            margin-bottom: 2rem;
-            background: linear-gradient(135deg, #6366f1, #8b5cf6, #a78bfa);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-        }
-        .contact-btn {
-            display: inline-block;
-            padding: 0.9rem 2.5rem;
-            background: linear-gradient(135deg, #6366f1, #7c3aed);
-            color: #fff;
-            text-decoration: none;
-            border-radius: 8px;
-            font-weight: 500;
-            font-size: 1rem;
-            transition: transform 0.2s, box-shadow 0.2s;
-        }
-        .contact-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 30px rgba(99, 102, 241, 0.3);
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SparseWave | Long-context language models at a fraction of the energy</title>
+<meta name="description" content="SparseWave is a new language model architecture. Measured against a standard transformer of the same size, it generates text at 32k context with 62% less GPU energy per token. Patent pending.">
+<meta property="og:title" content="SparseWave | Long-context language models at a fraction of the energy">
+<meta property="og:description" content="Measured against a standard transformer of the same size: 0.38x the GPU energy per generated token at 32k context, 3.8x the users served at once. Patent pending.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.sparsewave.com">
+<meta property="og:image" content="https://www.sparsewave.com/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/x-icon" href="/favicon.ico">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0a12; --surface: #12121e; --surface-2: #181828; --line: #26263a;
+  --ink: #ececf4; --ink-2: #b4b4c8; --ink-3: #8a8aa2;
+  --accent: #8b5cf6; --accent-2: #6366f1; --accent-ink: #c4b5fd;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { font-family: 'IBM Plex Sans', system-ui, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.6; -webkit-font-smoothing: antialiased; }
+a { color: inherit; }
+.wrap { max-width: 1040px; margin: 0 auto; padding: 0 16px; }
+nav { position: sticky; top: 0; z-index: 10; background: rgba(10,10,18,0.85); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 60px; }
+.logo { font-weight: 700; font-size: 1.2rem; letter-spacing: -0.01em; text-decoration: none;
+  background: linear-gradient(135deg, #818cf8, #a78bfa); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.btn { display: inline-block; padding: 0.7rem 1.4rem; border-radius: 8px; font-weight: 500; font-size: 0.95rem; text-decoration: none; transition: transform 0.2s, box-shadow 0.2s; }
+.btn-primary { background: linear-gradient(135deg, var(--accent-2), #7c3aed); color: #fff; }
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(99,102,241,0.3); }
+.btn-ghost { border: 1px solid var(--line); color: var(--ink-2); }
+.btn-ghost:hover { border-color: var(--accent); color: var(--ink); }
+nav .btn { padding: 0.45rem 1rem; font-size: 0.9rem; }
+header.hero { position: relative; overflow: hidden; padding: 88px 0 64px; }
+.hero canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.35; pointer-events: none; }
+.hero .wrap { position: relative; }
+.kicker { display: inline-block; font-family: 'IBM Plex Mono', monospace; font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent-ink); border: 1px solid rgba(139,92,246,0.4); border-radius: 999px; padding: 0.25rem 0.8rem; margin-bottom: 1.4rem; }
+h1 { font-size: clamp(2rem, 5.5vw, 3.4rem); line-height: 1.12; font-weight: 700; letter-spacing: -0.02em; max-width: 820px; }
+h1 span { background: linear-gradient(135deg, #818cf8, #a78bfa, #c4b5fd); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.lede { margin-top: 1.2rem; font-size: clamp(1.02rem, 2.2vw, 1.2rem); color: var(--ink-2); max-width: 720px; font-weight: 300; }
+.cta { margin-top: 2rem; display: flex; gap: 12px; flex-wrap: wrap; }
+.tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 56px; }
+.tile { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 22px 20px; }
+.tile .num { font-family: 'IBM Plex Mono', monospace; font-size: 2.3rem; font-weight: 500; color: var(--ink); line-height: 1.1; }
+.tile .what { margin-top: 8px; color: var(--ink-2); font-size: 0.95rem; }
+.tile .sub { margin-top: 6px; color: var(--ink-3); font-size: 0.85rem; }
+section { padding: 72px 0; border-top: 1px solid var(--line); }
+.label { font-family: 'IBM Plex Mono', monospace; font-size: 0.78rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent-ink); margin-bottom: 0.6rem; }
+h2 { font-size: clamp(1.5rem, 3.6vw, 2.1rem); line-height: 1.2; font-weight: 600; letter-spacing: -0.01em; }
+section p { color: var(--ink-2); margin-top: 1rem; max-width: 760px; }
+.table-wrap { margin-top: 28px; overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+th, td { padding: 13px 16px; text-align: right; white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; }
+thead th { font-weight: 500; color: var(--ink-3); font-size: 0.82rem; border-bottom: 1px solid var(--line); background: var(--surface-2); white-space: normal; vertical-align: bottom; }
+tbody td { font-family: 'IBM Plex Mono', monospace; color: var(--ink); border-bottom: 1px solid var(--line); }
+tbody td:first-child { font-family: 'IBM Plex Sans', sans-serif; color: var(--ink-2); }
+tbody tr:last-child td { border-bottom: none; }
+td.good { color: #c4b5fd; font-weight: 500; }
+td.weak { color: var(--ink-3); }
+.note { font-size: 0.9rem; color: var(--ink-3); margin-top: 14px; max-width: 760px; }
+ul.method { margin-top: 1.2rem; list-style: none; max-width: 780px; }
+ul.method li { position: relative; padding-left: 22px; margin-top: 0.8rem; color: var(--ink-2); }
+ul.method li::before { content: ""; position: absolute; left: 0; top: 0.62em; width: 8px; height: 8px; border-radius: 2px; background: var(--accent); }
+.contact { text-align: center; }
+.contact p { margin-left: auto; margin-right: auto; }
+.contact .btn { margin-top: 1.8rem; }
+footer { border-top: 1px solid var(--line); padding: 28px 0 40px; color: var(--ink-3); font-size: 0.85rem; }
+footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+@media (max-width: 760px) {
+  header.hero { padding: 56px 0 44px; }
+  .tiles { grid-template-columns: 1fr; margin-top: 40px; }
+  .tile .num { font-size: 2rem; }
+  section { padding: 52px 0; }
+  th, td { padding: 11px 10px; font-size: 0.85rem; }
+  thead th { font-size: 0.75rem; }
+  .energy th, .energy td { padding: 10px 6px; font-size: 0.8rem; }
+  .energy thead th { font-size: 0.7rem; }
+  .m-hide { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .btn { transition: none; } }
+</style>
 </head>
 <body>
-    <div class="container">
-        <h1>SparseWave</h1>
-        <a href="mailto:joshuapageau@gmail.com?subject=SparseWave%20Inquiry" class="contact-btn">Contact for Details</a>
+<nav><div class="wrap">
+  <a class="logo" href="/">SparseWave</a>
+  <a class="btn btn-primary" href="#contact">Contact</a>
+</div></nav>
+
+<header class="hero">
+  <canvas id="wave" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <div class="kicker">Patent pending</div>
+    <h1>Long-context language models at <span>a fraction of the energy</span></h1>
+    <p class="lede">SparseWave is a new language model architecture built on frequency-domain representations. At 32k tokens of context it generates text with 62% less GPU energy per token than a standard transformer of the same size, and serves 3.8x as many users at once on one GPU.</p>
+    <div class="cta">
+      <a class="btn btn-primary" href="#energy">See the measurements</a>
+      <a class="btn btn-ghost" href="#contact">Licensing</a>
     </div>
+    <div class="tiles">
+      <div class="tile"><div class="num">0.38x</div><div class="what">Energy per generated token at 32k context</div><div class="sub">62% less than a standard transformer of the same size</div></div>
+      <div class="tile"><div class="num">0.47x</div><div class="what">Energy per generated token at 8k context</div><div class="sub">53% less</div></div>
+      <div class="tile"><div class="num">3.8x</div><div class="what">Users served at once on one GPU at 32k context</div><div class="sub">184 requests at a time vs 48</div></div>
+    </div>
+  </div>
+</header>
+
+<section id="energy"><div class="wrap">
+  <div class="label">Energy</div>
+  <h2>Measured energy, same work, same size</h2>
+  <p>Each number is SparseWave divided by the standard transformer. Below 1.00x means SparseWave uses less energy. For users served at once, higher is better.</p>
+  <div class="table-wrap"><table class="energy">
+    <thead><tr><th>Context</th><th>Generating, full load</th><th>Users served at once</th><th>Generating, one user</th><th>Reading the prompt</th></tr></thead>
+    <tbody>
+      <tr><td>2k<span class="m-hide"> tokens</span></td><td class="good">0.90x</td><td class="good">1.56x</td><td class="weak">1.13x</td><td class="weak">1.09x</td></tr>
+      <tr><td>8k<span class="m-hide"> tokens</span></td><td class="good">0.47x</td><td class="good">3.48x</td><td class="weak">1.08x</td><td class="weak">1.06x</td></tr>
+      <tr><td>32k<span class="m-hide"> tokens</span></td><td class="good">0.38x</td><td class="good">3.83x</td><td class="good">0.54x</td><td class="good">0.84x</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">Where SparseWave costs more: serving a single user at 2k and 8k context (8% to 13% more), and reading 2k and 8k prompts (6% to 9% more). Counting both reading the prompt and writing the answer at full load, a request costs less on SparseWave once the answer passes 257 tokens with a 2k prompt, 33 tokens with an 8k prompt, and from the first token with a 32k prompt.</p>
+</div></section>
+
+<section id="context"><div class="wrap">
+  <div class="label">Long documents</div>
+  <h2>It keeps using the whole document</h2>
+  <p>Both models were trained on 16k-token windows, then scored on the last 4,096 tokens of 32k-token research papers and books while given more and more of the earlier text. Each number is how much lower the model's perplexity is than with no earlier text. Higher is better.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Earlier text given</th><th>Standard transformer</th><th>SparseWave</th></tr></thead>
+    <tbody>
+      <tr><td>1k tokens</td><td>6.0%</td><td>5.4%</td></tr>
+      <tr><td>4k tokens</td><td>8.1%</td><td>7.5%</td></tr>
+      <tr><td>16k tokens</td><td class="weak">5.4%</td><td class="good">8.7%</td></tr>
+      <tr><td>28k tokens</td><td class="weak">13.2% worse</td><td class="good">6.9%</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">The standard transformer stops gaining after about 4k tokens of earlier text and gets worse past its training length. SparseWave keeps gaining out to 16k tokens and still gains at 28k.</p>
+</div></section>
+
+<section id="method"><div class="wrap">
+  <div class="label">Method</div>
+  <h2>How it was measured</h2>
+  <ul class="method">
+    <li>Two language models of about 400M parameters, trained from scratch on the same data with the same tokenizer: SparseWave, and a standard transformer with grouped-query attention. Parameter counts match within 0.01%.</li>
+    <li>Energy is GPU board energy read from NVIDIA's management library (NVML) on an NVIDIA A40 in bf16, idle power included. Each request writes 256 tokens. Full load is the largest batch each model fits in GPU memory; one user is batch 1.</li>
+    <li>Long documents are held-out arXiv papers and Project Gutenberg books (PG-19), 16 documents of each.</li>
+    <li>Our own measurements, December 2026. Training at 1.3B parameters is next.</li>
+  </ul>
+</div></section>
+
+<section id="contact" class="contact"><div class="wrap">
+  <div class="label">Licensing</div>
+  <h2>Licensing and research partnerships</h2>
+  <p>SparseWave is available for licensing and research partnerships. Patent pending.</p>
+  <a class="btn btn-primary" href="mailto:joshuapageau@gmail.com?subject=SparseWave%20Inquiry">Contact for details</a>
+</div></section>
+
+<footer><div class="wrap">
+  <span>&copy; 2026 SparseWave</span>
+  <span>Patent pending</span>
+</div></footer>
+
+<script>
+(function () {
+  var c = document.getElementById('wave');
+  if (!c || !c.getContext) return;
+  var ctx = c.getContext('2d');
+  var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var t = 0;
+  function size() { var r = c.getBoundingClientRect(); c.width = r.width * (window.devicePixelRatio || 1); c.height = r.height * (window.devicePixelRatio || 1); }
+  function draw() {
+    var w = c.width, h = c.height;
+    ctx.clearRect(0, 0, w, h);
+    var waves = [[0.012, 0.18, '#6366f1', 1], [0.019, 0.11, '#8b5cf6', 1.6], [0.007, 0.07, '#a78bfa', 0.7]];
+    waves.forEach(function (wv) {
+      ctx.beginPath();
+      for (var x = 0; x <= w; x += 4) {
+        var y = h * 0.62 + Math.sin(x * wv[0] / (window.devicePixelRatio || 1) + t * wv[3]) * h * wv[1];
+        if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = wv[2];
+      ctx.lineWidth = 2 * (window.devicePixelRatio || 1);
+      ctx.stroke();
+    });
+    if (!still) { t += 0.012; requestAnimationFrame(draw); }
+  }
+  size(); window.addEventListener('resize', size); draw();
+})();
+</script>
 </body>
 </html>
