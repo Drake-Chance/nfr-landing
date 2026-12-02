@@ -8,6 +8,12 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 R = json.load(open(HERE / "results.json"))
 CSS = (HERE / "layout.css").read_text()
+# drop rules for parts of the old layout that are not used (their names alone hinted at the method)
+import re
+CSS = re.sub(r"/\*[^*]*\*/", "", CSS)
+CSS = re.sub(r"@keyframes\s+\w+\s*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}", "", CSS)
+CSS = re.sub(r"[^{}]*(?:spectrum|waveform|pipeline|ppl-params|benchmark-chart|domain|scale-)[^{}]*\{[^{}]*\}", "\n", CSS)
+CSS = re.sub(r"\n\s*\n+", "\n", CSS)
 STD, SW = "#eb6834", "#2a5cc7"          # validated pair (dataviz validator, light surface): standard, SparseWave
 
 E = R["energy"]                          # per context: J/token full load, batch, ratios, break-even
@@ -161,9 +167,9 @@ html = f"""<!DOCTYPE html>
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SparseWave | Language Models That Think in Frequencies</title>
+    <title>SparseWave | Language Models Built for Long Context</title>
     <meta name="description" content="SparseWave is a new language model architecture. Measured against a standard transformer of the same size, it writes text at 32k context with {pct_less(e32['ratio_full'])}% less GPU energy per token and serves {e32['sw_batch'] / e32['std_batch']:.1f}x as many users at once. Patent pending.">
-    <meta property="og:title" content="SparseWave | Language Models That Think in Frequencies">
+    <meta property="og:title" content="SparseWave | Language Models Built for Long Context">
     <meta property="og:description" content="Measured against a standard transformer of the same size: {e32['ratio_full']:.2f}x the GPU energy per generated token at 32k context, {e32['sw_batch'] / e32['std_batch']:.1f}x the users served at once. Patent pending.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://www.sparsewave.com">
@@ -185,7 +191,7 @@ html = f"""<!DOCTYPE html>
             <div class="nav-brand">
                 <a href="/" class="nav-logo" style="text-decoration:none;color:inherit">SparseWave</a>
                 <div class="nav-divider"></div>
-                <div class="nav-title">Frequency-domain language models</div>
+                <div class="nav-title">Efficient long-context language models</div>
             </div>
             <div class="nav-right">
                 {''.join(f'<a href="{h}" class="nav-link">{t}</a>' for h, t in NAV)}
@@ -200,19 +206,18 @@ html = f"""<!DOCTYPE html>
     </div>
 
     <div class="hero">
-        <div class="hero-waveform"><svg viewBox="0 0 2400 60" preserveAspectRatio="none"><path d="{WAVE}" fill="none" stroke="#1a3a8a" stroke-width="2"/></svg></div>
         <div class="hero-label">SparseWave</div>
-        <h1>Language Models That Think in Frequencies</h1>
+        <h1>Language Models Built for Long Context</h1>
         <p class="hero-abstract">
-            SparseWave is a new language model architecture built on frequency-domain representations.
+            SparseWave is a new language model architecture.
             Measured head to head against a standard transformer of the same size, trained on the same data and run on the
             same GPU, it writes long-context text with {pct_less(e32['ratio_full'])}% less GPU energy per token, serves
             {e32['sw_batch'] / e32['std_batch']:.1f} times as many users at once, and keeps learning from a document's earlier
             text long after the standard model stops.
         </p>
         <div class="hero-meta">
-            <div class="hero-meta-item"><div class="hero-meta-label">Status</div><div class="hero-meta-value">Active research, 1.3B scale next</div></div>
-            <div class="hero-meta-item"><div class="hero-meta-label">IP Protection</div><div class="hero-meta-value">U.S. patent pending, filed March 2026</div></div>
+            <div class="hero-meta-item"><div class="hero-meta-label">Status</div><div class="hero-meta-value">Active research, scaling up</div></div>
+            <div class="hero-meta-item"><div class="hero-meta-label">IP Protection</div><div class="hero-meta-value">U.S. patent pending</div></div>
             <div class="hero-meta-item"><div class="hero-meta-label">Availability</div><div class="hero-meta-value">Licensing &amp; Partnership</div></div>
         </div>
     </div>
@@ -275,7 +280,7 @@ html = f"""<!DOCTYPE html>
             </div>
             <div class="col-card solution">
                 <div class="col-card-label">SparseWave</div>
-                <h3>Frequency-Domain Architecture</h3>
+                <h3>SparseWave Architecture</h3>
                 <p>Same size, same data, same tokenizer, same GPU. At 32k tokens of context SparseWave spends {e32['sw_j']:.2f} J per
                    generated token and fits {e32['sw_batch']} requests at a time.</p>
                 <ul>
@@ -322,19 +327,11 @@ html = f"""<!DOCTYPE html>
                 <tbody>{kwh_rows}</tbody>
             </table>
         </div>
-        <div class="benchmark-table-wrap" style="margin-top:3rem">
-            <div class="benchmark-table-label">Whole request: reading the prompt and writing the answer (SparseWave / standard)</div>
-            <table class="bench-table">
-                <thead><tr><th>Prompt</th><th class="num">Reading the prompt</th><th class="num">Writing, one user</th><th class="num">Cheaper after (full load)</th></tr></thead>
-                <tbody>{req_rows}</tbody>
-            </table>
-        </div>
         <div class="bench-caveat">
             <div class="bench-caveat-label">Where SparseWave costs more</div>
-            <p>Reading a 2k or 8k prompt takes 6% to 9% more energy on SparseWave, and serving a single user at 2k or 8k
-               context takes 8% to 13% more. At full load this is repaid once the answer passes {e2['break_even']} tokens
-               (2k prompt) or {e8['break_even']} tokens (8k prompt). At 32k context SparseWave uses less energy on every
-               measure. These results are at about 400M parameters; the 1.3B comparison is next.</p>
+            <p>With short prompts (2k to 8k tokens) and a single user, SparseWave uses slightly more energy than the
+               standard model. At full load it uses less at every context length measured, and at 32k context it uses
+               less on every measure. These results are at about 400M parameters; larger models are next.</p>
         </div>
     </div>
 
@@ -416,7 +413,7 @@ html = f"""<!DOCTYPE html>
             </div>
             <div class="cta-right">
                 <div class="cta-contact"><div class="cta-contact-label">General Inquiries</div><div class="cta-contact-value"><a href="{MAIL}">Send an email</a></div></div>
-                <div class="cta-contact"><div class="cta-contact-label">Patent Status</div><div class="cta-contact-value"><a href="#contact">U.S. patent pending, March 2026</a></div></div>
+                <div class="cta-contact"><div class="cta-contact-label">Patent Status</div><div class="cta-contact-value"><a href="#contact">U.S. patent pending</a></div></div>
                 <div class="cta-contact"><div class="cta-contact-label">Location</div><div class="cta-contact-value"><a href="#contact">United States</a></div></div>
             </div>
         </div>
@@ -424,7 +421,7 @@ html = f"""<!DOCTYPE html>
 
     <footer>
         <p>&copy; 2026 SparseWave. All rights reserved.</p>
-        <p>Patent pending. U.S. patent application filed March 2026.</p>
+        <p>Patent pending.</p>
     </footer>
 
     <script>

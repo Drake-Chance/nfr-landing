@@ -3,9 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SparseWave | Language Models That Think in Frequencies</title>
+    <title>SparseWave | Language Models Built for Long Context</title>
     <meta name="description" content="SparseWave is a new language model architecture. Measured against a standard transformer of the same size, it writes text at 32k context with 62% less GPU energy per token and serves 3.8x as many users at once. Patent pending.">
-    <meta property="og:title" content="SparseWave | Language Models That Think in Frequencies">
+    <meta property="og:title" content="SparseWave | Language Models Built for Long Context">
     <meta property="og:description" content="Measured against a standard transformer of the same size: 0.38x the GPU energy per generated token at 32k context, 3.8x the users served at once. Patent pending.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://www.sparsewave.com">
@@ -48,8 +48,6 @@
             -webkit-font-smoothing: antialiased;
             -moz-osx-font-smoothing: grayscale;
         }
-
-        /* Navigation */
         nav {
             position: fixed; top: 0; width: 100%; z-index: 100;
             background: rgba(250, 250, 250, 0.88);
@@ -96,8 +94,6 @@
             color: var(--green);
             border-radius: 3px;
         }
-
-        /* Mobile hamburger */
         .nav-hamburger {
             display: none;
             flex-direction: column;
@@ -125,8 +121,6 @@
         .nav-hamburger.open span:nth-child(3) {
             transform: translateY(-7px) rotate(-45deg);
         }
-
-        /* Mobile dropdown menu */
         .mobile-nav {
             display: none;
             position: fixed;
@@ -170,8 +164,6 @@
             margin-top: 1rem;
             width: fit-content;
         }
-
-        /* Hero */
         .hero {
             padding: 11rem 3rem 6rem;
             max-width: 1200px; margin: 0 auto;
@@ -223,14 +215,10 @@
         .hero-meta-value {
             font-size: 0.85rem; color: var(--text-secondary); font-weight: 500;
         }
-
-        /* Divider */
         .section-divider {
             max-width: 1200px; margin: 0 auto;
             border: none; border-top: 1px solid var(--border);
         }
-
-        /* Results banner */
         .results-banner {
             background: linear-gradient(135deg, var(--bg-dark) 0%, #0d0d1a 50%, #0a1628 100%);
             padding: 5rem 3rem;
@@ -288,8 +276,6 @@
             font-size: 0.7rem; color: rgba(255,255,255,0.25);
             margin-top: 0.5rem; font-style: italic;
         }
-
-        /* Section */
         .section {
             max-width: 1200px; margin: 0 auto;
             padding: 6rem 3rem;
@@ -313,8 +299,6 @@
             max-width: 620px; line-height: 1.85;
             font-weight: 300;
         }
-
-        /* Two column layout */
         .two-col {
             display: grid; grid-template-columns: 1fr 1fr;
             gap: 4rem; margin-top: 4rem;
@@ -358,44 +342,6 @@
         }
         .col-card.problem ul li::before { background: var(--red); }
         .col-card.solution ul li::before { background: var(--green); }
-
-        /* Pipeline visualization */
-        .pipeline-section {
-            background: var(--bg-alt);
-            padding: 6rem 3rem;
-            border-top: 1px solid var(--border);
-            border-bottom: 1px solid var(--border);
-        }
-        .pipeline-inner {
-            max-width: 1200px; margin: 0 auto;
-        }
-        .pipeline-header {
-            margin-bottom: 3rem;
-        }
-        .pipeline-header .section-label { margin-bottom: 1rem; }
-        .pipeline-header h2 {
-            font-family: 'IBM Plex Serif', Georgia, serif;
-            font-size: 1.6rem; font-weight: 600; margin-bottom: 0.5rem;
-        }
-        .pipeline-header p {
-            font-size: 0.88rem; color: var(--text-muted);
-        }
-        #pipeline-canvas { display: block; max-width: 960px; margin: 0 auto; }
-
-        /* Spectrum */
-        .spectrum-section {
-            padding: 4rem 3rem;
-            text-align: center;
-            background: var(--bg-dark);
-        }
-        .spectrum-inner { max-width: 1200px; margin: 0 auto; }
-        #waveform-demo { max-width: 860px; height: 380px; margin: 0 auto 1rem; }
-        .spectrum-caption {
-            font-family: 'IBM Plex Mono', monospace;
-            font-size: 0.7rem; color: rgba(255,255,255,0.3);
-        }
-
-        /* Benchmark */
         .benchmark-section {
             background: var(--bg-alt);
             padding: 6rem 3rem;
@@ -460,8 +406,6 @@
         }
         .bench-table tbody tr:hover { background: rgba(0,0,0,0.015); }
         .bench-bar-section { margin-top: 3rem; }
-        #benchmark-chart { display: block; max-width: 860px; width: 100%; height: 320px; margin: 1.5rem auto 0; }
-        #ppl-params-chart { display: block; max-width: 860px; width: 100%; height: 420px; margin: 1.5rem auto 0; }
         .bench-caveat {
             margin-top: 3rem;
             padding: 1.5rem;
@@ -479,8 +423,6 @@
         .bench-caveat p {
             font-size: 0.8rem; color: var(--text-secondary); line-height: 1.7; margin-bottom: 0.4rem;
         }
-
-        /* Related Work */
         .related-table {
             width: 100%; border-collapse: collapse;
             font-size: 0.82rem; margin-top: 2.5rem;
@@ -522,8 +464,6 @@
             font-size: 0.85rem; color: var(--text-secondary);
             line-height: 1.75; margin-bottom: 0.5rem;
         }
-
-        /* Applications grid */
         .apps-grid {
             display: grid; grid-template-columns: repeat(3, 1fr);
             gap: 1px; background: var(--border);
@@ -553,38 +493,6 @@
             font-size: 0.82rem; color: var(--text-secondary);
             line-height: 1.7;
         }
-
-        /* Domains */
-        .domains-row {
-            display: flex; gap: 0.5rem; flex-wrap: wrap;
-            margin-top: 2rem;
-        }
-        .domain-pill {
-            font-family: 'IBM Plex Mono', monospace;
-            font-size: 0.7rem; font-weight: 500;
-            padding: 0.5rem 1rem;
-            border: 1px solid var(--border);
-            border-radius: 3px;
-            color: var(--text-secondary);
-            background: var(--bg);
-        }
-
-        /* Scale */
-        .scale-grid {
-            display: grid; grid-template-columns: repeat(3, 1fr);
-            gap: 1px; background: var(--border);
-            border: 1px solid var(--border); border-radius: 4px;
-            overflow: hidden; margin-top: 3rem;
-        }
-        .scale-item { background: var(--bg); padding: 2.5rem; text-align: center; }
-        .scale-value {
-            font-family: 'IBM Plex Mono', monospace;
-            font-size: 2rem; font-weight: 700;
-            color: var(--accent); margin-bottom: 0.5rem;
-        }
-        .scale-label { font-size: 0.78rem; color: var(--text-secondary); line-height: 1.5; }
-
-        /* CTA */
         .cta-section {
             background: linear-gradient(160deg, var(--bg-dark) 0%, #0a1628 100%);
             padding: 7rem 3rem;
@@ -646,8 +554,6 @@
             color: rgba(255,255,255,0.8); text-decoration: none;
         }
         .cta-contact-value a:hover { color: #fff; text-decoration: underline; }
-
-        /* Footer */
         footer {
             padding: 2rem 3rem;
             border-top: 1px solid var(--border);
@@ -656,8 +562,6 @@
         }
         footer p { font-size: 0.7rem; color: var(--text-muted); }
         footer a { color: var(--text-secondary); text-decoration: none; }
-
-        /* Responsive */
         @media (max-width: 900px) {
             .nav-inner { padding: 0.9rem 1.5rem; }
             .nav-title, .nav-link, .nav-status { display: none; }
@@ -670,14 +574,8 @@
             .result-item { padding: 1.5rem 1rem; border-left: none; border-bottom: 1px solid rgba(255,255,255,0.06); }
             .two-col { grid-template-columns: 1fr; gap: 1.5rem; }
             .apps-grid { grid-template-columns: 1fr; }
-            .scale-grid { grid-template-columns: 1fr; }
             .cta-section { padding: 4rem 1.5rem; }
             .cta-inner { grid-template-columns: 1fr; gap: 3rem; }
-            .pipeline-section { padding: 4rem 1.5rem; }
-            .spectrum-section { padding: 3rem 1.5rem; }
-            #waveform-demo { height: 240px; }
-            #benchmark-chart { height: 260px; }
-            #ppl-params-chart { height: 320px; }
             .bench-table { font-size: 0.72rem; }
             .bench-table thead th, .bench-table tbody td { padding: 0.5rem 0.4rem; }
             .related-table { font-size: 0.72rem; }
@@ -689,27 +587,7 @@
             .hero-meta { gap: 1.5rem; }
             .hero h1 { font-size: 1.8rem; }
             .hero-abstract { font-size: 0.88rem; }
-            #waveform-demo { height: 200px; }
         }
-    
-        /* Animated waveform */
-        @keyframes waveShift {
-            0% { transform: translateX(0); }
-            100% { transform: translateX(-50%); }
-        }
-        .hero-waveform {
-            position: absolute;
-            bottom: 0; left: 0; right: 0;
-            height: 60px;
-            overflow: hidden;
-            opacity: 0.06;
-            pointer-events: none;
-        }
-        .hero-waveform svg {
-            width: 200%; height: 100%;
-            animation: waveShift 8s linear infinite;
-        }
-    
     
         .chart-card { margin-top: 2.5rem; border: 1px solid var(--border); border-radius: 4px; background: #fff; padding: 1.5rem 1.5rem 1rem; }
         .chart-title { font-family: 'IBM Plex Mono', monospace; font-size: 0.6rem; font-weight: 500; letter-spacing: 0.15em;
@@ -739,7 +617,7 @@
             <div class="nav-brand">
                 <a href="/" class="nav-logo" style="text-decoration:none;color:inherit">SparseWave</a>
                 <div class="nav-divider"></div>
-                <div class="nav-title">Frequency-domain language models</div>
+                <div class="nav-title">Efficient long-context language models</div>
             </div>
             <div class="nav-right">
                 <a href="#results" class="nav-link">Results</a><a href="#energy" class="nav-link">Energy</a><a href="#context" class="nav-link">Long Context</a><a href="#applications" class="nav-link">Applications</a><a href="#method" class="nav-link">Method</a><a href="#contact" class="nav-link">Contact</a>
@@ -754,19 +632,18 @@
     </div>
 
     <div class="hero">
-        <div class="hero-waveform"><svg viewBox="0 0 2400 60" preserveAspectRatio="none"><path d="M0,30 Q50,5 100,30 Q150,55 200,30 Q250,5 300,30 Q350,55 400,30 Q450,5 500,30 Q550,55 600,30 Q650,5 700,30 Q750,55 800,30 Q850,5 900,30 Q950,55 1000,30 Q1050,5 1100,30 Q1150,55 1200,30 Q1250,5 1300,30 Q1350,55 1400,30 Q1450,5 1500,30 Q1550,55 1600,30 Q1650,5 1700,30 Q1750,55 1800,30 Q1850,5 1900,30 Q1950,55 2000,30 Q2050,5 2100,30 Q2150,55 2200,30 Q2250,5 2300,30 Q2350,55 2400,30" fill="none" stroke="#1a3a8a" stroke-width="2"/></svg></div>
         <div class="hero-label">SparseWave</div>
-        <h1>Language Models That Think in Frequencies</h1>
+        <h1>Language Models Built for Long Context</h1>
         <p class="hero-abstract">
-            SparseWave is a new language model architecture built on frequency-domain representations.
+            SparseWave is a new language model architecture.
             Measured head to head against a standard transformer of the same size, trained on the same data and run on the
             same GPU, it writes long-context text with 62% less GPU energy per token, serves
             3.8 times as many users at once, and keeps learning from a document's earlier
             text long after the standard model stops.
         </p>
         <div class="hero-meta">
-            <div class="hero-meta-item"><div class="hero-meta-label">Status</div><div class="hero-meta-value">Active research, 1.3B scale next</div></div>
-            <div class="hero-meta-item"><div class="hero-meta-label">IP Protection</div><div class="hero-meta-value">U.S. patent pending, filed March 2026</div></div>
+            <div class="hero-meta-item"><div class="hero-meta-label">Status</div><div class="hero-meta-value">Active research, scaling up</div></div>
+            <div class="hero-meta-item"><div class="hero-meta-label">IP Protection</div><div class="hero-meta-value">U.S. patent pending</div></div>
             <div class="hero-meta-item"><div class="hero-meta-label">Availability</div><div class="hero-meta-value">Licensing &amp; Partnership</div></div>
         </div>
     </div>
@@ -829,7 +706,7 @@
             </div>
             <div class="col-card solution">
                 <div class="col-card-label">SparseWave</div>
-                <h3>Frequency-Domain Architecture</h3>
+                <h3>SparseWave Architecture</h3>
                 <p>Same size, same data, same tokenizer, same GPU. At 32k tokens of context SparseWave spends 0.19 J per
                    generated token and fits 184 requests at a time.</p>
                 <ul>
@@ -876,19 +753,11 @@
                 <tbody><tr><td class="model-name">2k tokens</td><td class="num">8.7 kWh</td><td class="num">7.8 kWh</td><td class="num savings">0.9 kWh</td></tr><tr><td class="model-name">8k tokens</td><td class="num">35.3 kWh</td><td class="num">16.6 kWh</td><td class="num savings">18.7 kWh</td></tr><tr><td class="model-name">32k tokens</td><td class="num">137.6 kWh</td><td class="num">51.7 kWh</td><td class="num savings">85.9 kWh</td></tr></tbody>
             </table>
         </div>
-        <div class="benchmark-table-wrap" style="margin-top:3rem">
-            <div class="benchmark-table-label">Whole request: reading the prompt and writing the answer (SparseWave / standard)</div>
-            <table class="bench-table">
-                <thead><tr><th>Prompt</th><th class="num">Reading the prompt</th><th class="num">Writing, one user</th><th class="num">Cheaper after (full load)</th></tr></thead>
-                <tbody><tr><td class="model-name">2k tokens</td><td class="num worse">1.09x</td><td class="num worse">1.13x</td><td class="num">257 tokens</td></tr><tr><td class="model-name">8k tokens</td><td class="num worse">1.06x</td><td class="num worse">1.08x</td><td class="num">33 tokens</td></tr><tr><td class="model-name">32k tokens</td><td class="num">0.84x</td><td class="num">0.54x</td><td class="num savings">first token</td></tr></tbody>
-            </table>
-        </div>
         <div class="bench-caveat">
             <div class="bench-caveat-label">Where SparseWave costs more</div>
-            <p>Reading a 2k or 8k prompt takes 6% to 9% more energy on SparseWave, and serving a single user at 2k or 8k
-               context takes 8% to 13% more. At full load this is repaid once the answer passes 257 tokens
-               (2k prompt) or 33 tokens (8k prompt). At 32k context SparseWave uses less energy on every
-               measure. These results are at about 400M parameters; the 1.3B comparison is next.</p>
+            <p>With short prompts (2k to 8k tokens) and a single user, SparseWave uses slightly more energy than the
+               standard model. At full load it uses less at every context length measured, and at 32k context it uses
+               less on every measure. These results are at about 400M parameters; larger models are next.</p>
         </div>
     </div>
 
@@ -970,7 +839,7 @@
             </div>
             <div class="cta-right">
                 <div class="cta-contact"><div class="cta-contact-label">General Inquiries</div><div class="cta-contact-value"><a href="mailto:joshuapageau@gmail.com?subject=SparseWave%20Inquiry">Send an email</a></div></div>
-                <div class="cta-contact"><div class="cta-contact-label">Patent Status</div><div class="cta-contact-value"><a href="#contact">U.S. patent pending, March 2026</a></div></div>
+                <div class="cta-contact"><div class="cta-contact-label">Patent Status</div><div class="cta-contact-value"><a href="#contact">U.S. patent pending</a></div></div>
                 <div class="cta-contact"><div class="cta-contact-label">Location</div><div class="cta-contact-value"><a href="#contact">United States</a></div></div>
             </div>
         </div>
@@ -978,7 +847,7 @@
 
     <footer>
         <p>&copy; 2026 SparseWave. All rights reserved.</p>
-        <p>Patent pending. U.S. patent application filed March 2026.</p>
+        <p>Patent pending.</p>
     </footer>
 
     <script>

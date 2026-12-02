@@ -1,5 +1,5 @@
 {
- "source": "Sparsewave sparsewave-logs/v40_x6_energy2/json (A40, code a5c40c7) + v40_x6_hub_results/far_context.json; extracted 2026-12-02",
+ "source": "internal measurement files, December 2026",
  "energy": {
   "2k": {
    "std_j": 0.031154086500679835,
