@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Members — SparseWave</title>
-    <meta name="description" content="SparseWave members dashboard — live research status and run history reports.">
+    <title>Members | SparseWave</title>
+    <meta name="description" content="SparseWave members dashboard: live research status and run history reports.">
     <meta name="robots" content="noindex, nofollow">
     <link rel="icon" type="image/x-icon" href="/favicon.ico">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -557,6 +557,41 @@
             .dash-card-body { padding: 0 1rem 1rem; }
             .dash-card-title { padding: 0.8rem 1rem 0.5rem; }
         }
+
+        /* Versions (every version since March 2026, plain language) */
+        .ver-intro { color: var(--text-secondary); font-size: 0.92rem; line-height: 1.55; margin-bottom: 0.9rem; }
+        .ver-filters { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.9rem; }
+        .ver-filter { font: inherit; font-size: 0.78rem; padding: 0.3rem 0.7rem; border-radius: 999px; cursor: pointer;
+            border: 1px solid var(--border-strong); background: transparent; color: var(--text-secondary); }
+        .ver-filter.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+        .ver-era { border-top: 1px solid var(--border); padding: 0.55rem 0; }
+        .ver-era > summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; gap: 0.75rem;
+            align-items: baseline; font-weight: 600; color: var(--text); }
+        .ver-era > summary::-webkit-details-marker { display: none; }
+        .ver-era > summary::before { content: "\25B8"; color: var(--text-muted); margin-right: 0.4rem; }
+        .ver-era[open] > summary::before { content: "\25BE"; }
+        .ver-era-name { flex: 1; }
+        .ver-era-meta { font-size: 0.75rem; color: var(--text-muted); font-weight: 400; white-space: nowrap; }
+        .ver-era-sum { color: var(--text-secondary); font-size: 0.85rem; line-height: 1.5; margin: 0.35rem 0 0.5rem 1.2rem; }
+        .ver-item { margin: 0 0 0 1.2rem; padding: 0.55rem 0; border-top: 1px dashed var(--border); }
+        .ver-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.5rem; }
+        .ver-v { font-weight: 700; color: var(--text); }
+        .ver-date { font-size: 0.75rem; color: var(--text-muted); }
+        .ver-out { font-size: 0.7rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; padding: 0.1rem 0.5rem;
+            border-radius: 999px; border: 1px solid currentColor; }
+        .ver-out.succeeded { color: var(--green); background: var(--green-bg); }
+        .ver-out.failed, .ver-out.retracted { color: var(--red); background: var(--red-bg); }
+        .ver-out.mixed, .ver-out.abandoned { color: var(--yellow); background: var(--yellow-bg); }
+        .ver-out.in-progress { color: var(--accent); background: var(--accent-muted); }
+        .ver-tried { color: var(--text); font-size: 0.88rem; line-height: 1.5; margin-top: 0.25rem; }
+        .ver-why { color: var(--text-secondary); font-size: 0.84rem; line-height: 1.5; margin-top: 0.15rem; }
+        .ver-why b { color: var(--text-muted); font-weight: 600; }
+        @media (max-width: 600px) {
+            .ver-era-sum, .ver-item { margin-left: 0.2rem; }
+            .ver-era > summary { display: grid; grid-template-columns: auto 1fr; column-gap: 0.4rem; row-gap: 0.1rem; }
+            .ver-era > summary::before { grid-row: 1; }
+            .ver-era-meta { grid-column: 2; white-space: normal; }
+        }
     </style>
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
 </head>
@@ -962,12 +997,73 @@
             return c.el;
         }
 
+        // ── Versions (d.versions: every version since March 2026, plain language) ──
+        var verFilter = 'all';
+        var verOpen = {};                      // era name -> open, kept across the 60 s re-render
+        function verKind(o) { return str(o).trim().toLowerCase().replace(/\s+/g, '-'); }
+        function versionsCard(d) {
+            var v = d.versions;
+            if (!v || !arr(v.eras).length) return null;
+            var n = v.counts || {};
+            var right = (n.numbered_versions ? n.numbered_versions + ' numbered \u00b7 ' : '') + (n.entries ? n.entries + ' attempts' : '');
+            var c = card('Versions', right);
+            if (v.intro) c.body.appendChild(h('div', 'ver-intro', v.intro));
+            var filters = h('div', 'ver-filters');
+            var list = h('div');
+            [['all', 'All'], ['succeeded', 'Succeeded'], ['failed', 'Failed'], ['mixed', 'Mixed'], ['in-progress', 'In progress']].forEach(function(f) {
+                var b = h('button', 'ver-filter' + (verFilter === f[0] ? ' on' : ''), f[1]);
+                b.type = 'button';
+                b.addEventListener('click', function() { verFilter = f[0]; render(); });
+                filters.appendChild(b);
+            });
+            c.body.appendChild(filters);
+            var eras = arr(v.eras);
+            eras.forEach(function(era, i) {
+                era = era || {};
+                var items = arr(era.versions).filter(function(x) {
+                    if (!x) return false;
+                    var k = verKind(x.outcome);
+                    if (verFilter === 'all') return true;
+                    if (verFilter === 'failed') return k === 'failed' || k === 'retracted';
+                    if (verFilter === 'mixed') return k === 'mixed' || k === 'abandoned';
+                    return k === verFilter;
+                });
+                if (!items.length && verFilter !== 'all') return;
+                var det = h('details', 'ver-era');
+                var key = era.name || String(i);
+                det.open = verFilter !== 'all' ? true : (key in verOpen ? verOpen[key] : i === eras.length - 1);
+                det.addEventListener('toggle', function() { if (verFilter === 'all') verOpen[key] = det.open; });
+                var sm = h('summary');
+                add(sm, h('span', 'ver-era-name', era.name || ''),
+                    h('span', 'ver-era-meta', (era.dates ? era.dates + ' \u00b7 ' : '') + items.length + (items.length === 1 ? ' version' : ' versions')));
+                det.appendChild(sm);
+                if (era.summary) det.appendChild(h('div', 'ver-era-sum', era.summary));
+                items.forEach(function(x) {
+                    var it = h('div', 'ver-item');
+                    var hd = h('div', 'ver-head');
+                    add(hd, h('span', 'ver-v', x.v || ''), x.date ? h('span', 'ver-date', x.date) : null,
+                        x.outcome ? h('span', 'ver-out ' + verKind(x.outcome), x.outcome) : null);
+                    it.appendChild(hd);
+                    if (x.tried) it.appendChild(h('div', 'ver-tried', x.tried));
+                    if (x.why) {
+                        var w = h('div', 'ver-why');
+                        add(w, h('b', null, 'Why: '), document.createTextNode(x.why));
+                        it.appendChild(w);
+                    }
+                    det.appendChild(it);
+                });
+                list.appendChild(det);
+            });
+            c.body.appendChild(list);
+            return c.el;
+        }
+
         // ── Render ──────────────────────────────────────────
         function render() {
             if (!data) return;
             var body = document.getElementById('dashBody');
             var frag = document.createDocumentFragment();
-            [goalCard, planCard, nowCard, metricsCard, suiteCard, spendCard, logCard].forEach(function(fn) {
+            [goalCard, planCard, nowCard, metricsCard, suiteCard, spendCard, logCard, versionsCard].forEach(function(fn) {
                 try {
                     var el = fn(data);
                     if (el) frag.appendChild(el);
