@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Members — SparseWave</title>
+    <meta name="description" content="SparseWave members dashboard — live research status and run history reports.">
+    <meta name="robots" content="noindex, nofollow">
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Serif:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #fafafa;
+            --bg-alt: #f3f3f5;
+            --bg-dark: #111118;
+            --text: #1a1a2e;
+            --text-secondary: #4a4a65;
+            --text-muted: #8a8aa0;
+            --accent: #1a3a8a;
+            --accent-light: #2a5cc7;
+            --accent-muted: rgba(26, 58, 138, 0.08);
+            --green: #0a7c50;
+            --green-light: #0ea66a;
+            --green-bg: rgba(10, 124, 80, 0.06);
+            --red: #8a2020;
+            --red-bg: rgba(138, 32, 32, 0.04);
+            --border: rgba(0, 0, 0, 0.08);
+            --border-strong: rgba(0, 0, 0, 0.12);
+            --yellow: #9a7a10;
+            --yellow-bg: rgba(154, 122, 16, 0.06);
+            --cyan: #1a6a8a;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'IBM Plex Sans', -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.7;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Nav */
+        nav {
+            position: fixed; top: 0; width: 100%; z-index: 100;
+            background: rgba(250, 250, 250, 0.88);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border-bottom: 1px solid var(--border);
+        }
+        .nav-inner {
+            max-width: 1200px; margin: 0 auto;
+            padding: 0.9rem 3rem;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .nav-brand { display: flex; align-items: center; gap: 1.2rem; }
+        .nav-logo {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.85rem; font-weight: 600;
+            letter-spacing: 0.06em;
+            color: var(--text);
+            text-decoration: none;
+        }
+        .nav-divider { width: 1px; height: 20px; background: var(--border-strong); }
+        .nav-title { font-size: 0.8rem; color: var(--text-secondary); font-weight: 400; }
+        .nav-right { display: flex; align-items: center; gap: 2rem; }
+        .nav-link {
+            font-size: 0.78rem; color: var(--text-secondary);
+            text-decoration: none; font-weight: 500;
+            transition: color 0.15s;
+        }
+        .nav-link:hover { color: var(--text); }
+        .nav-link.active { color: var(--text); }
+
+        /* Hamburger */
+        .nav-hamburger {
+            display: none; flex-direction: column; justify-content: center;
+            gap: 5px; width: 28px; height: 28px; cursor: pointer;
+            background: none; border: none; padding: 0; z-index: 110;
+        }
+        .nav-hamburger span {
+            display: block; width: 22px; height: 2px;
+            background: var(--text); border-radius: 2px;
+            transition: transform 0.25s ease, opacity 0.2s ease;
+        }
+        .nav-hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+        .nav-hamburger.open span:nth-child(2) { opacity: 0; }
+        .nav-hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+        .mobile-nav {
+            display: none; position: fixed; top: 0; left: 0; right: 0;
+            background: rgba(250, 250, 250, 0.98); backdrop-filter: blur(20px);
+            padding: 5rem 2rem 2rem; z-index: 99; flex-direction: column; gap: 0;
+            border-bottom: 1px solid var(--border); box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+            transform: translateY(-100%); transition: transform 0.3s ease;
+        }
+        .mobile-nav.open { display: flex; transform: translateY(0); }
+        .mobile-nav a {
+            font-size: 1rem; font-weight: 500; color: var(--text-secondary);
+            text-decoration: none; padding: 0.9rem 0;
+            border-bottom: 1px solid var(--border); transition: color 0.15s;
+        }
+        .mobile-nav a:last-child { border-bottom: none; }
+        .mobile-nav a:hover { color: var(--text); }
+
+        /* Page */
+        .page-header {
+            padding: 10rem 3rem 3rem;
+            max-width: 1200px; margin: 0 auto;
+            position: relative;
+        }
+        .page-header::before {
+            content: '';
+            position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+            background: radial-gradient(ellipse 60% 50% at 30% 30%, rgba(26, 58, 138, 0.04) 0%, transparent 70%);
+            pointer-events: none;
+        }
+        .page-label {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.65rem; font-weight: 500;
+            letter-spacing: 0.2em; text-transform: uppercase;
+            color: var(--accent-light);
+            margin-bottom: 1.5rem;
+        }
+        .page-header h1 {
+            font-family: 'IBM Plex Serif', Georgia, serif;
+            font-size: clamp(2rem, 3.5vw, 2.8rem);
+            font-weight: 600; line-height: 1.15;
+            max-width: 600px; margin-bottom: 1.2rem;
+            background: linear-gradient(135deg, var(--text) 0%, var(--accent) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -0.02em;
+        }
+        .page-header p {
+            font-size: 1.05rem; color: var(--text-secondary);
+            max-width: 540px; line-height: 1.8; font-weight: 300;
+        }
+
+        /* Login */
+        #login-section {
+            max-width: 420px; margin: 0 auto;
+            padding: 0 3rem 6rem;
+        }
+        .login-card {
+            background: white;
+            border: 1px solid var(--border);
+            padding: 2.5rem;
+        }
+        .login-card h3 {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.75rem; font-weight: 500;
+            letter-spacing: 0.1em; text-transform: uppercase;
+            color: var(--text-secondary);
+            margin-bottom: 1.5rem;
+        }
+        .login-input {
+            width: 100%;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.9rem;
+            padding: 0.8rem 1rem;
+            border: 1px solid var(--border-strong);
+            background: var(--bg);
+            color: var(--text);
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .login-input:focus { border-color: var(--accent-light); }
+        .login-btn {
+            width: 100%; margin-top: 1rem;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.78rem; font-weight: 500;
+            letter-spacing: 0.08em;
+            padding: 0.9rem;
+            background: var(--accent);
+            color: white; border: none;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .login-btn:hover { background: var(--accent-light); }
+        .login-error {
+            font-size: 0.8rem; color: var(--red);
+            margin-top: 0.8rem; display: none;
+        }
+
+        /* Dashboard */
+        #dashboard-section { display: none; }
+        .dash-content {
+            max-width: 1200px; margin: 0 auto;
+            padding: 0 3rem 6rem;
+        }
+
+        /* Status bar */
+        .dash-status {
+            display: flex; align-items: center; justify-content: space-between;
+            gap: 1rem; flex-wrap: wrap;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.72rem; color: var(--text-muted);
+            padding: 0.8rem 0; margin-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border);
+        }
+        .dash-status.stale { color: var(--yellow); }
+        .dash-status b { font-weight: 500; color: var(--green); }
+        .dash-status.stale b { color: var(--yellow); }
+        .dash-refresh {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.68rem; letter-spacing: 0.1em;
+            padding: 0.4rem 0.8rem;
+            background: var(--accent-muted);
+            border: 1px solid var(--border-strong);
+            color: var(--accent); cursor: pointer;
+        }
+        .dash-refresh:hover { background: rgba(26, 58, 138, 0.14); }
+
+        /* Cards */
+        .dash-card {
+            background: white;
+            border: 1px solid var(--border);
+            margin-bottom: 1.2rem;
+        }
+        .dash-card-title {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.7rem; font-weight: 500;
+            letter-spacing: 0.12em; text-transform: uppercase;
+            color: var(--text-secondary);
+            padding: 1rem 1.5rem 0.6rem;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .dash-card-body { padding: 0 1.5rem 1.2rem; }
+        .dash-count {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.68rem; color: var(--green);
+            letter-spacing: 0.05em;
+        }
+
+        /* Goal */
+        .dash-goal {
+            font-size: 1.05rem; color: var(--text);
+            line-height: 1.6; font-weight: 400;
+        }
+        .dash-kv { margin-top: 0.8rem; }
+        .dash-kv-label {
+            display: block;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.6rem; font-weight: 500;
+            letter-spacing: 0.15em; text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 0.2rem;
+        }
+        .dash-kv-value {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.82rem; color: var(--text-secondary);
+            line-height: 1.5;
+        }
+        .dash-next {
+            border-left: 3px solid var(--yellow);
+            padding: 0.6rem 0 0.6rem 0.8rem;
+            background: var(--yellow-bg);
+        }
+        .dash-next .dash-kv-label { color: var(--yellow); }
+
+        /* Steps / Phases */
+        .dash-steps { list-style: none; }
+        .dash-step {
+            display: flex; gap: 0.8rem;
+            padding: 0.7rem 0.5rem;
+            border-left: 3px solid transparent;
+        }
+        .dash-step + .dash-step { border-top: 1px solid var(--border); }
+        .dash-step-icon {
+            flex: 0 0 24px; height: 24px;
+            display: flex; align-items: center; justify-content: center;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.72rem;
+            border: 1px solid var(--border-strong);
+            color: var(--text-muted);
+        }
+        .dash-step-body { flex: 1; min-width: 0; }
+        .dash-step-name {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.82rem; color: var(--text);
+            line-height: 1.4;
+        }
+        .dash-step-detail {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.72rem; color: var(--text-muted);
+            margin-top: 0.2rem; line-height: 1.4;
+        }
+        .dash-chip {
+            display: inline-block;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.58rem; font-weight: 500;
+            letter-spacing: 0.1em; text-transform: uppercase;
+            padding: 0.15rem 0.4rem;
+            border: 1px solid var(--border-strong);
+            color: var(--text-muted);
+            margin-bottom: 0.3rem;
+        }
+        /* Step states */
+        .dash-step.done .dash-step-icon { border-color: var(--green); color: var(--green); background: var(--green-bg); }
+        .dash-step.done .dash-step-name { color: var(--text-muted); }
+        .dash-step.active { border-left-color: var(--green); background: var(--green-bg); }
+        .dash-step.active .dash-step-icon { border-color: var(--green); }
+        .dash-step.active .dash-step-name { color: var(--green); font-weight: 500; }
+        .dash-step.active .dash-chip { border-color: var(--green); color: var(--green); }
+        .dash-step.waiting { border-left-color: var(--yellow); background: var(--yellow-bg); }
+        .dash-step.waiting .dash-step-icon { border-color: var(--yellow); color: var(--yellow); }
+        .dash-step.waiting .dash-step-name { color: var(--yellow); }
+        .dash-step.waiting .dash-chip { border-color: var(--yellow); color: var(--yellow); }
+
+        /* Pulse animation */
+        .pulse {
+            display: inline-block; width: 7px; height: 7px;
+            background: var(--green); border-radius: 50%;
+            animation: pulse 1.6s ease-in-out infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(10, 124, 80, 0.5); }
+            50% { opacity: 0.4; box-shadow: 0 0 0 5px rgba(10, 124, 80, 0); }
+        }
+
+        /* Tasks */
+        .dash-task {
+            padding: 0.7rem 0.6rem;
+            border: 1px solid var(--border);
+            margin-bottom: 0.5rem;
+        }
+        .dash-task.running { border-color: var(--green); background: var(--green-bg); }
+        .dash-task.blocked { border-color: var(--red); background: var(--red-bg); }
+        .dash-task-name {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.8rem; color: var(--text); line-height: 1.4;
+        }
+        .dash-task.done .dash-task-name,
+        .dash-task.queued .dash-task-name { color: var(--text-muted); }
+        .dash-task-time {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.65rem; color: var(--text-muted);
+        }
+
+        /* Tables (metrics) */
+        .dash-metric-block { margin-bottom: 1rem; }
+        .dash-metric-block:last-child { margin-bottom: 0; }
+        .dash-metric-title {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.75rem; color: var(--cyan);
+            margin-bottom: 0.4rem; line-height: 1.4;
+        }
+        .dash-tscroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+        .dash-tbl {
+            border-collapse: collapse; width: 100%;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.72rem;
+        }
+        .dash-tbl th {
+            font-weight: 500; color: var(--text-muted);
+            text-align: right; padding: 0.35rem 0.5rem;
+            border-bottom: 1px solid var(--border-strong);
+            font-size: 0.65rem; letter-spacing: 0.03em;
+            white-space: normal; line-height: 1.25; vertical-align: bottom;
+            min-width: 3.2em;
+        }
+        .dash-tbl td {
+            text-align: right; padding: 0.4rem 0.5rem;
+            border-bottom: 1px solid var(--border);
+            color: var(--text); white-space: nowrap;
+        }
+        .dash-tbl th:first-child, .dash-tbl td:first-child { text-align: left; }
+        .dash-tbl td.lo { color: var(--green); background: var(--green-bg); }
+        .dash-tbl td.hi { color: var(--red); background: var(--red-bg); }
+        .dash-note {
+            margin-top: 0.8rem;
+            border-left: 3px solid var(--cyan);
+            padding: 0.6rem 0.8rem;
+            background: rgba(26, 106, 138, 0.04);
+        }
+        .dash-note .dash-kv-label { color: var(--cyan); }
+
+        /* Entry suite */
+        .dash-suite-item {
+            display: flex; gap: 0.6rem; align-items: flex-start;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid var(--border);
+        }
+        .dash-suite-item:last-child { border-bottom: none; }
+        .dash-suite-row {
+            flex: 0 0 auto;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.65rem; color: var(--text-muted);
+            min-width: 1.5em; text-align: right; padding-top: 0.15rem;
+        }
+        .dash-suite-icon {
+            flex: 0 0 20px; height: 20px;
+            display: flex; align-items: center; justify-content: center;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.68rem;
+            border: 1px solid var(--border-strong);
+            color: var(--text-muted);
+        }
+        .dash-suite-item.done .dash-suite-icon { border-color: var(--green); color: var(--green); background: var(--green-bg); }
+        .dash-suite-item.running .dash-suite-icon { border-color: var(--green); }
+        .dash-suite-item.running .dash-suite-name { color: var(--green); font-weight: 500; }
+        .dash-suite-name {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.78rem; color: var(--text); line-height: 1.4;
+        }
+
+        /* Spend */
+        .dash-spend-item { margin-bottom: 0.8rem; }
+        .dash-spend-item:last-child { margin-bottom: 0; }
+        .dash-spend-header {
+            display: flex; justify-content: space-between; gap: 0.5rem;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.78rem; color: var(--text);
+        }
+        .dash-spend-header span:last-child { white-space: nowrap; color: var(--text-muted); }
+        .dash-bar {
+            height: 6px; background: var(--bg-alt);
+            margin-top: 0.3rem; overflow: hidden;
+        }
+        .dash-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--green), var(--green-light));
+        }
+        .dash-bar-fill.warn { background: linear-gradient(90deg, #c8a020, var(--yellow)); }
+        .dash-bar-fill.danger { background: linear-gradient(90deg, var(--red), #c03030); }
+
+        /* Log */
+        .dash-log-entry {
+            display: flex; gap: 0.6rem; min-width: 0;
+            padding: 0.35rem 0;
+        }
+        .dash-log-time {
+            flex: 0 0 auto;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.68rem; color: var(--text-muted);
+            white-space: nowrap; min-width: 7em; text-align: right;
+            padding-top: 0.1rem;
+        }
+        .dash-log-text {
+            flex: 1; min-width: 0;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.75rem; color: var(--text-secondary);
+            line-height: 1.5; overflow-wrap: anywhere;
+        }
+
+        /* Links */
+        .dash-links {
+            display: flex; flex-wrap: wrap; gap: 0.5rem;
+            margin-top: 0.8rem;
+        }
+        .dash-links a {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.75rem; color: var(--accent-light);
+            border: 1px solid var(--accent-muted);
+            padding: 0.5rem 0.8rem;
+            text-decoration: none;
+            transition: background 0.15s;
+        }
+        .dash-links a:hover { background: var(--accent-muted); }
+
+        /* Reports */
+        .reports-section {
+            max-width: 1200px; margin: 0 auto;
+            padding: 0 3rem 6rem;
+        }
+        .reports-header {
+            display: flex; align-items: center; justify-content: space-between;
+            gap: 1rem; flex-wrap: wrap;
+            margin-bottom: 1.5rem;
+        }
+        .reports-header h2 {
+            font-family: 'IBM Plex Serif', Georgia, serif;
+            font-size: 1.4rem; font-weight: 600;
+            color: var(--text);
+        }
+        .report-select {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.8rem;
+            padding: 0.6rem 1rem;
+            border: 1px solid var(--border-strong);
+            background: white;
+            color: var(--text);
+            min-width: 300px;
+            cursor: pointer;
+        }
+        .report-viewer {
+            width: 100%;
+            border: 1px solid var(--border);
+            background: white;
+            min-height: 700px;
+        }
+        .report-viewer iframe {
+            width: 100%; height: 700px;
+            border: none;
+        }
+        .report-placeholder {
+            display: flex; align-items: center; justify-content: center;
+            min-height: 300px;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.85rem; color: var(--text-muted);
+        }
+        .dash-empty {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.8rem; color: var(--text-muted);
+            padding: 0.5rem 0;
+        }
+
+        /* Footer */
+        footer {
+            padding: 2rem 3rem;
+            border-top: 1px solid var(--border);
+            max-width: 1200px; margin: 0 auto;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        footer p { font-size: 0.7rem; color: var(--text-muted); }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .nav-inner { padding: 0.9rem 1.5rem; }
+            .nav-right { display: none; }
+            .nav-hamburger { display: flex; }
+            .page-header { padding: 8rem 1.5rem 2rem; }
+            #login-section { padding: 0 1.5rem 4rem; }
+            .dash-content { padding: 0 1.5rem 4rem; }
+            .reports-section { padding: 0 1.5rem 4rem; }
+            .report-select { min-width: 200px; width: 100%; }
+            .report-viewer iframe { height: 500px; }
+            footer { padding: 2rem 1.5rem; flex-direction: column; gap: 0.5rem; text-align: center; }
+        }
+        @media (max-width: 600px) {
+            .login-card { padding: 1.5rem; }
+            .dash-card-body { padding: 0 1rem 1rem; }
+            .dash-card-title { padding: 0.8rem 1rem 0.5rem; }
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="nav-inner">
+            <div class="nav-brand">
+                <a href="/" class="nav-logo">SparseWave</a>
+                <div class="nav-divider"></div>
+                <div class="nav-title">Members</div>
+            </div>
+            <div class="nav-right">
+                <a href="/" class="nav-link">Home</a>
+                <a href="/contact.html" class="nav-link">Contact</a>
+                <a href="/members.html" class="nav-link active">Members</a>
+            </div>
+            <button class="nav-hamburger" onclick="this.classList.toggle('open');document.getElementById('mobileNav').classList.toggle('open')">
+                <span></span><span></span><span></span>
+            </button>
+        </div>
+    </nav>
+    <div class="mobile-nav" id="mobileNav">
+        <a href="/">Home</a>
+        <a href="/contact.html">Contact</a>
+        <a href="/members.html">Members</a>
+    </div>
+
+    <div class="page-header">
+        <div class="page-label">Member Access</div>
+        <h1>Research Dashboard</h1>
+        <p id="page-subtitle">Live research status, metrics, and run history reports for SparseWave stakeholders.</p>
+    </div>
+
+    <!-- Login Gate -->
+    <div id="login-section">
+        <div class="login-card">
+            <h3>Authenticate</h3>
+            <form id="loginForm" onsubmit="return handleLogin(event)">
+                <input type="password" class="login-input" id="loginPassword" placeholder="Enter access code" autocomplete="off" autofocus>
+                <button type="submit" class="login-btn">Access Dashboard</button>
+            </form>
+            <div class="login-error" id="loginError">Invalid access code. Contact SparseWave for access.</div>
+        </div>
+    </div>
+
+    <!-- Dashboard (hidden until authenticated) -->
+    <div id="dashboard-section">
+        <div class="dash-content">
+            <div class="dash-status" id="dashStatus">
+                <span>Loading...</span>
+            </div>
+            <div id="dashBody"></div>
+        </div>
+
+        <div class="reports-section">
+            <div class="reports-header">
+                <h2>Run History Reports</h2>
+                <select class="report-select" id="reportSelect" onchange="loadReport(this.value)">
+                    <option value="">Select a report...</option>
+                </select>
+            </div>
+            <div class="report-viewer" id="reportViewer">
+                <div class="report-placeholder">Select a report from the dropdown above</div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2026 SparseWave. All rights reserved.</p>
+        <p>Patent Pending</p>
+    </footer>
+
+    <script>
+    (function() {
+        'use strict';
+
+        // ── Config ──────────────────────────────────────────
+        var DATA_BASE = 'https://avionicsworks.com/sparsewave-data';
+        var DASH_URL  = DATA_BASE + '/dashboard.json';
+        var REPORTS_URL = DATA_BASE + '/reports/index.json';
+        var REPORTS_BASE = DATA_BASE + '/reports/';
+        var POLL_MS  = 60000;
+        var STALE_MS = 3 * 3600 * 1000;
+        var PASS_HASH = 'c5b4731ddc8e27b6ec5430c7063fb37979e7f87ad07917bd4e967d9163b70aa2';
+        var LOWER_IS_BETTER = { energy: true, prefill_speed: true };
+        var RATIO_RE = /^\s*([0-9]*\.?[0-9]+)\s*x\s*$/i;
+
+        var data = null, pollTimer = null, lastErr = '';
+
+        // ── Auth ────────────────────────────────────────────
+        async function sha256(str) {
+            var buf = new TextEncoder().encode(str);
+            var hash = await crypto.subtle.digest('SHA-256', buf);
+            return Array.from(new Uint8Array(hash)).map(function(b) { return b.toString(16).padStart(2, '0'); }).join('');
+        }
+
+        window.handleLogin = async function(e) {
+            e.preventDefault();
+            var pw = document.getElementById('loginPassword').value;
+            var hash = await sha256(pw);
+            if (hash === PASS_HASH) {
+                sessionStorage.setItem('sw_auth', '1');
+                showDashboard();
+            } else {
+                document.getElementById('loginError').style.display = 'block';
+            }
+            return false;
+        };
+
+        function showDashboard() {
+            document.getElementById('login-section').style.display = 'none';
+            document.getElementById('dashboard-section').style.display = 'block';
+            document.getElementById('page-subtitle').textContent =
+                'Live research status, metrics, and run history reports.';
+            loadDashboard();
+            loadReportsList();
+            startPoll();
+        }
+
+        // Auto-login if session is active
+        if (sessionStorage.getItem('sw_auth') === '1') {
+            setTimeout(showDashboard, 0);
+        }
+
+        // ── Time helpers ────────────────────────────────────
+        var fmtTime, fmtDay;
+        try {
+            fmtTime = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit' });
+            fmtDay = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric' });
+        } catch(e) { fmtTime = null; fmtDay = null; }
+
+        function parseT(s) { var d = new Date(s); return isNaN(d.getTime()) ? null : d; }
+        function et(d) {
+            if (!d) return '';
+            if (!fmtTime) return d.toISOString().slice(11,16) + 'Z';
+            var day = fmtDay.format(d), today = fmtDay.format(new Date());
+            return (day === today ? '' : day + ', ') + fmtTime.format(d) + ' ET';
+        }
+        function dur(ms) {
+            var m = Math.max(0, Math.floor(ms / 60000));
+            if (m < 60) return m + ' min';
+            var hh = Math.floor(m / 60), mm = m % 60;
+            if (hh < 48) return hh + 'h ' + mm + 'm';
+            return Math.floor(hh / 24) + 'd ' + (hh % 24) + 'h';
+        }
+        function str(v) { return v == null ? '' : (typeof v === 'object' ? JSON.stringify(v) : String(v)); }
+        function arr(v) { return Array.isArray(v) ? v : []; }
+        function money(v) { var n = Number(v); return isFinite(n) ? '$' + n.toFixed(n % 1 ? 2 : 0) : str(v); }
+
+        // ── DOM helpers (textContent only, no innerHTML) ────
+        function h(tag, cls, text) {
+            var e = document.createElement(tag);
+            if (cls) e.className = cls;
+            if (text != null) e.textContent = String(text);
+            return e;
+        }
+        function add(p) { for (var i = 1; i < arguments.length; i++) if (arguments[i]) p.appendChild(arguments[i]); return p; }
+
+        function card(title, rightText) {
+            var c = h('div', 'dash-card');
+            var t = h('div', 'dash-card-title');
+            t.appendChild(document.createTextNode(title));
+            if (rightText) t.appendChild(h('span', 'dash-count', rightText));
+            c.appendChild(t);
+            var body = h('div', 'dash-card-body');
+            c.appendChild(body);
+            return { el: c, body: body };
+        }
+
+        // ── Stamp ───────────────────────────────────────────
+        function renderStamp() {
+            var el = document.getElementById('dashStatus');
+            el.textContent = '';
+            var left = h('span');
+            var d = data ? parseT(data.updated) : null;
+            var stale = false;
+            if (d) {
+                var age = Date.now() - d.getTime();
+                stale = age > STALE_MS;
+                var rel = age < 60000 ? 'just now' : dur(age) + ' ago';
+                add(left, document.createTextNode('Updated '), h('b', null, rel),
+                    document.createTextNode(' \u00b7 ' + et(d) + (stale ? ' \u00b7 STALE' : '')));
+            } else if (data) {
+                left.textContent = 'Updated: unknown';
+            } else {
+                left.textContent = lastErr ? '' : 'Loading\u2026';
+            }
+            el.className = 'dash-status' + (stale ? ' stale' : '');
+            el.appendChild(left);
+            if (lastErr) el.appendChild(h('span', null, lastErr));
+            var btn = h('button', 'dash-refresh', 'REFRESH');
+            btn.type = 'button';
+            btn.addEventListener('click', function() { loadDashboard(); });
+            el.appendChild(btn);
+        }
+
+        // ── Card builders ───────────────────────────────────
+        function goalCard(d) {
+            var c = card('Goal');
+            c.body.appendChild(h('div', 'dash-goal', d.goal || '(no goal set)'));
+            if (d.primary_metric) {
+                var kv = h('div', 'dash-kv');
+                add(kv, h('span', 'dash-kv-label', 'Primary metric'),
+                    h('span', 'dash-kv-value', str(d.primary_metric)));
+                c.body.appendChild(kv);
+            }
+            if (d.next_decision) {
+                var nd = h('div', 'dash-kv dash-next');
+                add(nd, h('span', 'dash-kv-label', 'Next decision'),
+                    h('span', 'dash-kv-value', str(d.next_decision)));
+                c.body.appendChild(nd);
+            }
+            return c.el;
+        }
+
+        var PHASE = {
+            done:    { ic: '\u2713', cls: 'done' },
+            active:  { ic: null,     cls: 'active' },
+            next:    { ic: '\u00b7', cls: 'next' },
+            waiting: { ic: '!',      cls: 'waiting' }
+        };
+        function planCard(d) {
+            var ph = arr(d.phases);
+            var nDone = ph.filter(function(p) { return p && p.status === 'done'; }).length;
+            var c = card('Plan', nDone + '/' + ph.length + ' done');
+            if (!ph.length) { c.body.appendChild(h('div', 'dash-empty', 'No phases.')); return c.el; }
+            var ol = h('ol', 'dash-steps');
+            ph.forEach(function(p) {
+                p = p || {};
+                var st = str(p.status).toLowerCase();
+                var meta = PHASE[st] || { ic: '?', cls: '' };
+                var li = h('li', 'dash-step ' + (PHASE[st] ? st : ''));
+                var ic = h('span', 'dash-step-icon');
+                if (meta.ic === null) ic.appendChild(h('span', 'pulse'));
+                else ic.textContent = meta.ic;
+                var body = h('div', 'dash-step-body');
+                body.appendChild(h('div', 'dash-chip', st || 'unknown'));
+                body.appendChild(h('div', 'dash-step-name', p.name || ''));
+                if (p.detail) body.appendChild(h('div', 'dash-step-detail', p.detail));
+                add(li, ic, body);
+                ol.appendChild(li);
+            });
+            c.body.appendChild(ol);
+            return c.el;
+        }
+
+        function nowCard(d) {
+            var ts = arr(d.tasks);
+            var nRun = ts.filter(function(t) { return t && t.status === 'running'; }).length;
+            var c = card('Now', nRun + ' running');
+            if (!ts.length) { c.body.appendChild(h('div', 'dash-empty', 'No tasks.')); return c.el; }
+            ts.forEach(function(t) {
+                t = t || {};
+                var st = str(t.status).toLowerCase();
+                var row = h('div', 'dash-task ' + st);
+                var chips = h('div');
+                var chip = h('span', 'dash-chip');
+                if (st === 'running') chip.appendChild(h('span', 'pulse'));
+                chip.appendChild(document.createTextNode(' ' + (st || 'unknown')));
+                chips.appendChild(chip);
+                var since = parseT(t.since);
+                if (since) {
+                    var verb = st === 'running' ? 'running for ' : (st === 'blocked' ? 'blocked for ' : 'since ');
+                    var txt = st === 'running' || st === 'blocked'
+                        ? verb + dur(Date.now() - since.getTime()) + ' \u00b7 from ' + et(since)
+                        : verb + et(since);
+                    chips.appendChild(h('span', 'dash-task-time', ' ' + txt));
+                }
+                add(row, chips, h('div', 'dash-task-name', t.task || ''));
+                c.body.appendChild(row);
+            });
+            return c.el;
+        }
+
+        function metricsCard(d) {
+            var c = card('Key Metrics');
+            var ms = d.metrics && typeof d.metrics === 'object' ? d.metrics : {};
+            var keys = Object.keys(ms);
+            if (!keys.length) { c.body.appendChild(h('div', 'dash-empty', 'No metrics yet.')); return c.el; }
+            var notes = [];
+            keys.forEach(function(k) {
+                var m = ms[k];
+                if (m && typeof m === 'object' && !Array.isArray(m) && (Array.isArray(m.rows) || Array.isArray(m.columns))) {
+                    var block = h('div', 'dash-metric-block');
+                    if (m.title) block.appendChild(h('div', 'dash-metric-title', m.title));
+                    var sc = h('div', 'dash-tscroll');
+                    var tb = h('table', 'dash-tbl');
+                    var cols = arr(m.columns);
+                    if (cols.length) {
+                        var thead = h('thead'), tr = h('tr');
+                        cols.forEach(function(col) { tr.appendChild(h('th', null, str(col))); });
+                        add(tb, add(thead, tr));
+                    }
+                    var tbody = h('tbody');
+                    var color = !!LOWER_IS_BETTER[k];
+                    arr(m.rows).forEach(function(r) {
+                        var tr2 = h('tr');
+                        (Array.isArray(r) ? r : [r]).forEach(function(cell, i) {
+                            var td = h('td', null, str(cell));
+                            if (color && i > 0 && typeof cell === 'string') {
+                                var mm = RATIO_RE.exec(cell);
+                                if (mm) {
+                                    var v = parseFloat(mm[1]);
+                                    if (v < 1) td.className = 'lo';
+                                    else if (v > 1) td.className = 'hi';
+                                }
+                            }
+                            tr2.appendChild(td);
+                        });
+                        tbody.appendChild(tr2);
+                    });
+                    tb.appendChild(tbody);
+                    add(block, add(sc, tb));
+                    c.body.appendChild(block);
+                } else if (m != null && m !== '') {
+                    notes.push([k, m]);
+                }
+            });
+            notes.forEach(function(n) {
+                var note = h('div', 'dash-note');
+                add(note, h('span', 'dash-kv-label', n[0].replace(/_/g, ' ')),
+                    h('span', 'dash-kv-value', str(n[1])));
+                c.body.appendChild(note);
+            });
+            return c.el;
+        }
+
+        function suiteCard(d) {
+            var rows = arr(d.entry_suite);
+            if (!rows.length) return null;
+            var nDone = rows.filter(function(r) { return r && str(r.status).toLowerCase() === 'done'; }).length;
+            var c = card('1.3B Entry Suite', nDone + '/' + rows.length + ' done');
+            rows.forEach(function(r) {
+                r = r || {};
+                var st = str(r.status).trim().toLowerCase();
+                var kind = st === 'done' ? 'done' : st === 'running' ? 'running' : st === 'open' || st === '' ? 'open' : 'other';
+                var item = h('div', 'dash-suite-item ' + kind);
+                var ic = h('span', 'dash-suite-icon');
+                if (kind === 'done') ic.textContent = '\u2713';
+                else if (kind === 'running') ic.appendChild(h('span', 'pulse'));
+                else if (kind === 'other') ic.textContent = '~';
+                var body = h('div');
+                body.appendChild(h('div', 'dash-suite-name', r.name || ''));
+                if (kind !== 'done') body.appendChild(h('span', 'dash-chip', r.status || 'open'));
+                add(item, h('span', 'dash-suite-row', r.row != null ? String(r.row) : ''), ic, body);
+                c.body.appendChild(item);
+            });
+            return c.el;
+        }
+
+        function spendCard(d) {
+            var items = arr(d.spend);
+            if (!items.length) return null;
+            var tot = 0, cap = 0;
+            items.forEach(function(s) { if (s) { tot += Number(s.spent) || 0; cap += Number(s.cap) || 0; } });
+            var c = card('Spend', money(tot) + ' / ' + money(cap));
+            items.forEach(function(s) {
+                s = s || {};
+                var sp = Number(s.spent) || 0, cp = Number(s.cap) || 0;
+                var pct = cp > 0 ? sp / cp * 100 : 0;
+                var row = h('div', 'dash-spend-item');
+                var hd = h('div', 'dash-spend-header');
+                add(hd, h('span', null, s.item || ''),
+                    h('span', null, money(s.spent) + ' / ' + money(s.cap) + (cp > 0 ? ' \u00b7 ' + Math.round(pct) + '%' : '')));
+                var bar = h('div', 'dash-bar');
+                var fill = h('div', 'dash-bar-fill' + (pct >= 100 ? ' danger' : pct >= 80 ? ' warn' : ''));
+                fill.style.width = Math.max(0, Math.min(100, pct)).toFixed(1) + '%';
+                bar.appendChild(fill);
+                add(row, hd, bar);
+                c.body.appendChild(row);
+            });
+            return c.el;
+        }
+
+        function logCard(d) {
+            var c = card('Recent Log');
+            var log = arr(d.log).filter(Boolean).slice();
+            log.sort(function(a,b) {
+                var ta = parseT(a.t), tb = parseT(b.t);
+                return (tb ? tb.getTime() : 0) - (ta ? ta.getTime() : 0);
+            });
+            if (!log.length) { c.body.appendChild(h('div', 'dash-empty', 'No log entries.')); }
+            else {
+                log.slice(0, 30).forEach(function(e) {
+                    var row = h('div', 'dash-log-entry');
+                    add(row, h('span', 'dash-log-time', et(parseT(e.t)) || str(e.t)),
+                        h('span', 'dash-log-text', e.text || ''));
+                    c.body.appendChild(row);
+                });
+            }
+            var links = arr(d.links).filter(function(l) { return l && /^https?:\/\//i.test(str(l.url)); });
+            if (links.length) {
+                var box = h('div', 'dash-links');
+                links.forEach(function(l) {
+                    var a = h('a', null, (l.label || l.url) + ' \u2197');
+                    a.href = str(l.url);
+                    a.target = '_blank';
+                    a.rel = 'noopener noreferrer';
+                    box.appendChild(a);
+                });
+                c.body.appendChild(box);
+            }
+            return c.el;
+        }
+
+        // ── Render ──────────────────────────────────────────
+        function render() {
+            if (!data) return;
+            var body = document.getElementById('dashBody');
+            var frag = document.createDocumentFragment();
+            [goalCard, planCard, nowCard, metricsCard, suiteCard, spendCard, logCard].forEach(function(fn) {
+                try {
+                    var el = fn(data);
+                    if (el) frag.appendChild(el);
+                } catch(e) {
+                    console.error('[members] section failed', e);
+                    frag.appendChild(h('div', 'dash-card dash-empty', 'Section failed: ' + e.message));
+                }
+            });
+            body.textContent = '';
+            body.appendChild(frag);
+        }
+
+        // ── Fetch ───────────────────────────────────────────
+        function loadDashboard() {
+            fetch(DASH_URL, { cache: 'no-store' })
+                .then(function(r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+                .then(function(j) { data = j; lastErr = ''; render(); })
+                .catch(function(e) { lastErr = 'Dashboard load failed: ' + e.message; })
+                .then(renderStamp);
+        }
+
+        function loadReportsList() {
+            fetch(REPORTS_URL, { cache: 'no-store' })
+                .then(function(r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+                .then(function(reports) {
+                    var sel = document.getElementById('reportSelect');
+                    // Clear existing options except the first
+                    while (sel.options.length > 1) sel.remove(1);
+                    arr(reports).forEach(function(r) {
+                        var opt = document.createElement('option');
+                        opt.value = r.file || r;
+                        opt.textContent = r.label || r.file || r;
+                        sel.appendChild(opt);
+                    });
+                })
+                .catch(function(e) { console.error('[members] reports list failed', e); });
+        }
+
+        window.loadReport = function(file) {
+            var viewer = document.getElementById('reportViewer');
+            if (!file) {
+                viewer.textContent = '';
+                viewer.appendChild(h('div', 'report-placeholder', 'Select a report from the dropdown above'));
+                return;
+            }
+            viewer.textContent = '';
+            var iframe = document.createElement('iframe');
+            iframe.src = REPORTS_BASE + encodeURIComponent(file);
+            iframe.title = file;
+            viewer.appendChild(iframe);
+        };
+
+        // ── Poll ────────────────────────────────────────────
+        function startPoll() {
+            if (pollTimer) clearInterval(pollTimer);
+            pollTimer = setInterval(function() {
+                if (document.visibilityState === 'hidden') return;
+                loadDashboard();
+            }, POLL_MS);
+        }
+        document.addEventListener('visibilitychange', function() {
+            if (document.visibilityState === 'visible' && sessionStorage.getItem('sw_auth') === '1') {
+                loadDashboard();
+            }
+        });
+    })();
+    </script>
+</body>
+</html>
