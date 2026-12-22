@@ -790,8 +790,9 @@
 
         // ── Card builders ───────────────────────────────────
         function goalCard(d) {
-            var c = card('Goal');
-            c.body.appendChild(h('div', 'dash-goal', d.goal || '(no goal set)'));
+            // Facts only (Drake 2026-12-22): no goal intro; the card carries the primary metric and the next decision.
+            var c = card('Status');
+            if (d.goal) c.body.appendChild(h('div', 'dash-goal', d.goal));
             if (d.primary_metric) {
                 var kv = h('div', 'dash-kv');
                 add(kv, h('span', 'dash-kv-label', 'Primary metric'),
