@@ -262,31 +262,55 @@
         }
         .dash-next .dash-kv-label { color: var(--yellow); }
 
-        /* At a glance (Drake 2026-12-24: partners are visual; analogies + measured figures, rendered from dashboard.json "glance") */
-        .gl-point { font-family: 'IBM Plex Serif', Georgia, serif; font-size: 1.08rem; line-height: 1.6; color: var(--text); margin-bottom: 1rem; }
-        .gl-legend { display: flex; flex-wrap: wrap; gap: 1.2rem; font-family: 'IBM Plex Mono', monospace; font-size: 0.64rem;
-            letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 1rem; }
+        /* At a glance (Drake 2026-12-24: partners are visual; analogies + measured figures, rendered from dashboard.json "glance".
+           Drake 12-24 "not clear what is better" -> verdict chip per tile, scoreboard, one rule: a longer bar is better) */
+        .gl-point { font-family: 'IBM Plex Serif', Georgia, serif; font-size: 1.08rem; line-height: 1.6; color: var(--text); margin-bottom: 0.9rem; }
+        .gl-verdict { display: inline-block; font-family: 'IBM Plex Mono', monospace; font-size: 0.6rem; font-weight: 500; letter-spacing: 0.14em;
+            text-transform: uppercase; padding: 0.15rem 0.55rem; border: 1px solid currentColor; border-radius: 999px; white-space: nowrap; }
+        .gl-verdict.better { color: var(--green); background: var(--green-bg); }
+        .gl-verdict.same { color: var(--text-secondary); background: var(--bg-alt); }
+        .gl-verdict.worse { color: var(--red); background: var(--red-bg); }
+        .gl-sum { display: grid; grid-template-columns: auto 1fr; gap: 0.45rem 0.8rem; align-items: baseline; margin-bottom: 1rem; }
+        .gl-sum-text { font-size: 0.92rem; line-height: 1.5; color: var(--text); }
+        .gl-legend { display: flex; flex-wrap: wrap; gap: 0.4rem 1.2rem; align-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 0.64rem;
+            letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.4rem; }
         .gl-sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; vertical-align: -1px; margin-right: 0.45rem; background: var(--gl-design); }
         .gl-sw.std { background: var(--gl-standard); }
+        .gl-rule { font-size: 0.82rem; color: var(--text-secondary); margin-bottom: 1rem; }
         .gl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 1rem; }
-        .gl-tile { border: 1px solid var(--border); padding: 1rem 1.1rem 0.9rem; background: var(--bg); display: flex; flex-direction: column; }
-        .gl-head { font-weight: 600; font-size: 0.98rem; line-height: 1.35; color: var(--text); }
+        .gl-tile { border: 1px solid var(--border); border-top: 3px solid var(--text-muted); padding: 0.9rem 1.1rem 0.9rem; background: var(--bg);
+            display: flex; flex-direction: column; }
+        .gl-tile.better { border-top-color: var(--green); }
+        .gl-tile.worse { border-top-color: var(--red); }
+        .gl-tile .gl-verdict { align-self: flex-start; margin-bottom: 0.55rem; }
+        .gl-head { font-weight: 600; font-size: 1.02rem; line-height: 1.35; color: var(--text); }
+        .gl-measure { font-family: 'IBM Plex Mono', monospace; font-size: 0.62rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--text-muted);
+            margin-top: 0.3rem; line-height: 1.4; }
         .gl-analogy { font-family: 'IBM Plex Serif', Georgia, serif; font-style: italic; font-size: 0.9rem; line-height: 1.5;
-            color: var(--text-secondary); margin: 0.4rem 0 0.8rem; }
+            color: var(--text-secondary); margin: 0.5rem 0 0.8rem; }
         .gl-fig { margin: 0.2rem 0 0.8rem; }
-        .gl-row { display: grid; grid-template-columns: minmax(84px, 38%) 1fr; column-gap: 0.6rem; align-items: center; margin-top: 0.5rem; }
+        .gl-unit { font-size: 0.72rem; color: var(--text-muted); margin-bottom: 0.1rem; }
+        .gl-row { display: grid; grid-template-columns: minmax(78px, 30%) 1fr auto; column-gap: 0.6rem; align-items: center; margin-top: 0.55rem; }
         .gl-row-label { font-size: 0.74rem; color: var(--text-secondary); line-height: 1.25; }
-        .gl-track { position: relative; height: 12px; }
-        .gl-track.pair { height: 26px; }          /* two 12px bars with a 2px surface gap */
-        .gl-bar { position: absolute; left: 0; top: 0; height: 12px; min-width: 2px; background: var(--gl-design); border-radius: 0 4px 4px 0; }
+        .gl-track { position: relative; height: 26px; }      /* two 12px bars with a 2px surface gap */
+        .gl-bar { position: absolute; top: 0; height: 12px; min-width: 2px; background: var(--gl-design); border-radius: 0 4px 4px 0; }
         .gl-bar.std { background: var(--gl-standard); top: 14px; }
-        .gl-val { position: absolute; top: -1px; margin-left: 0.3rem; padding: 0 0.2rem; background: var(--bg); /* knocks out the 1.0 hairline behind it */
+        .gl-bar.neg { border-radius: 4px 0 0 4px; }
+        .gl-val { position: absolute; top: -1px; margin-left: 0.3rem; padding: 0 0.2rem; background: var(--bg);
             font-family: 'IBM Plex Mono', monospace; font-size: 0.68rem; line-height: 14px; color: var(--text-secondary); white-space: nowrap; }
         .gl-val.std { top: 13px; color: var(--text-muted); }
-        .gl-base { position: absolute; top: -3px; bottom: -3px; width: 1px; background: var(--border-strong); }
-        .gl-base-label { font-family: 'IBM Plex Mono', monospace; font-size: 0.62rem; color: var(--text-muted); margin-top: 0.5rem; text-align: right; }
+        .gl-val.neg { margin-left: 0; margin-right: 0.3rem; }
+        .gl-zero { position: absolute; top: -3px; bottom: -3px; width: 1px; background: var(--border-strong); }
+        .gl-delta { font-family: 'IBM Plex Mono', monospace; font-size: 0.64rem; line-height: 1.3; text-align: right; max-width: 7.5rem; color: var(--text-muted); }
+        .gl-delta.design { color: var(--green); }
+        .gl-delta.standard { color: var(--red); }
         .gl-stat { font-size: 2.6rem; font-weight: 600; line-height: 1.1; color: var(--text); margin: 0.4rem 0 0.1rem; }
         .gl-stat-cap { font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 0.6rem; }
+        .gl-stats { margin: 0.2rem 0 0.8rem; }
+        .gl-stats-row { display: grid; grid-template-columns: 4.2rem 1fr; column-gap: 0.6rem; align-items: baseline; padding: 0.4rem 0; border-top: 1px solid var(--border); }
+        .gl-stats-row:first-child { border-top: none; }
+        .gl-stats-val { font-size: 1.35rem; font-weight: 600; color: var(--text); line-height: 1.1; }
+        .gl-stats-label { font-size: 0.8rem; color: var(--text-secondary); line-height: 1.4; }
         .gl-fact { font-size: 0.82rem; line-height: 1.5; color: var(--text); }
         .gl-scale { font-family: 'IBM Plex Mono', monospace; font-size: 0.62rem; letter-spacing: 0.03em; color: var(--text-muted);
             margin-top: auto; padding-top: 0.6rem; line-height: 1.4; }   /* spare height in a stretched tile goes below the fact */
@@ -301,6 +325,7 @@
         .gl-step-note { font-size: 0.68rem; color: var(--text-muted); line-height: 1.3; padding: 0 0.2rem; }
         .gl-step.next .gl-step-label { color: var(--text-muted); }
         .gl-ladder-note { font-size: 0.8rem; color: var(--text-secondary); margin-top: 0.7rem; line-height: 1.5; }
+        @media (max-width: 600px) { .gl-row { grid-template-columns: minmax(70px, 28%) 1fr auto; column-gap: 0.45rem; } .gl-delta { max-width: 5.5rem; } }
 
         /* Steps / Phases */
         .dash-steps { list-style: none; }
@@ -830,17 +855,25 @@
             el.appendChild(btn);
         }
 
-        // ── At a glance (Drake 2026-12-24: partners are visual; analogies + measured figures) ──
-        // Bars use SPAN % of the track so the value label always fits at the tip (never clipped).
-        var GL_SPAN = 70;
-        function glBar(track, cls, pct, text, tip) {
-            var b = h('div', 'gl-bar' + (cls ? ' ' + cls : ''));
-            b.style.width = pct.toFixed(2) + '%';
+        // ── At a glance (Drake 2026-12-24: partners are visual; analogies + measured figures; "not clear what is better" ->
+        //    verdict chip per tile, scoreboard, per-row deltas in words, and one rule: a longer bar is better) ──
+        var GL_SPAN = 70;   // bars use at most 70% of the track so the tip label always fits (never clipped)
+        var GL_VERDICT = { better: 'Better', same: 'Same', worse: 'Worse' };
+        function glVerdict(v) {
+            var k = GL_VERDICT[v] ? v : 'same';
+            return h('span', 'gl-verdict ' + k, GL_VERDICT[k]);
+        }
+        function glBar(track, cls, x0, x1, text, tip) {
+            // x0 = the zero line, x1 = the value, both in % of the track; a negative value draws leftward from the zero line
+            var neg = x1 < x0, left = Math.min(x0, x1), width = Math.abs(x1 - x0);
+            var b = h('div', 'gl-bar' + (cls ? ' ' + cls : '') + (neg ? ' neg' : ''));
+            b.style.left = left.toFixed(2) + '%';
+            b.style.width = width.toFixed(2) + '%';
             if (tip) b.title = tip;
             track.appendChild(b);
             if (text) {
-                var v = h('span', 'gl-val' + (cls ? ' ' + cls : ''), text);
-                v.style.left = pct.toFixed(2) + '%';
+                var v = h('span', 'gl-val' + (cls ? ' ' + cls : '') + (neg ? ' neg' : ''), text);
+                if (neg) v.style.right = (100 - left).toFixed(2) + '%'; else v.style.left = (left + width).toFixed(2) + '%';
                 if (tip) v.title = tip;
                 track.appendChild(v);
             }
@@ -848,42 +881,44 @@
         function glFigure(vis) {
             var fig = h('div', 'gl-fig');
             if (!vis || typeof vis !== 'object') return fig;
-            var rows = arr(vis.rows), i, r, row, track, maxv = 0;
+            var rows = arr(vis.rows), i, r, row, track;
             if (vis.type === 'stat') {
                 add(fig, h('div', 'gl-stat', str(vis.value)), vis.caption ? h('div', 'gl-stat-cap', str(vis.caption)) : null);
                 return fig;
             }
-            if (vis.type === 'ratio') {           // one bar per row against a hairline at 1.0 (the standard model)
-                for (i = 0; i < rows.length; i++) maxv = Math.max(maxv, Number(rows[i].value) || 0);
-                maxv = Math.max(1, maxv);
+            if (vis.type === 'stats') {           // plain numbers with words (the costs tile)
+                fig.className = 'gl-stats';
+                for (i = 0; i < rows.length; i++) {
+                    r = rows[i] || {};
+                    row = h('div', 'gl-stats-row');
+                    add(row, h('div', 'gl-stats-val', str(r.value)), h('div', 'gl-stats-label', str(r.label)));
+                    fig.appendChild(row);
+                }
+                return fig;
+            }
+            if (vis.type === 'pair') {            // this design over the standard model, same scale per tile, longer = better
+                var lo = 0, hi = 0, v;
+                for (i = 0; i < rows.length; i++) {
+                    v = Number(rows[i].design) || 0; lo = Math.min(lo, v); hi = Math.max(hi, v);
+                    v = Number(rows[i].standard) || 0; lo = Math.min(lo, v); hi = Math.max(hi, v);
+                }
+                if (!(hi > lo)) hi = lo + 1;
+                var pad = lo < 0 ? 20 : 0;        // room on the left for a negative bar's label
+                var x = function(val) { return pad + (val - lo) / (hi - lo) * (GL_SPAN - pad); };
+                if (vis.unit) fig.appendChild(h('div', 'gl-unit', str(vis.unit)));
                 for (i = 0; i < rows.length; i++) {
                     r = rows[i] || {};
                     row = h('div', 'gl-row');
                     row.appendChild(h('div', 'gl-row-label', str(r.label)));
                     track = h('div', 'gl-track');
-                    var base = h('div', 'gl-base');
-                    base.style.left = (GL_SPAN / maxv).toFixed(2) + '%';
-                    track.appendChild(base);
-                    glBar(track, '', (Number(r.value) || 0) / maxv * GL_SPAN, str(r.text || r.value),
-                          str(r.label) + ': ' + str(r.text || r.value) + ' the standard model');
+                    if (lo < 0) { var z = h('div', 'gl-zero'); z.style.left = x(0).toFixed(2) + '%'; track.appendChild(z); }
+                    var tip = str(r.label) + ': this design ' + str(r.dtext || r.design) + ', standard model ' + str(r.stext || r.standard) +
+                              (r.delta ? ' (' + str(r.delta) + ')' : '');
+                    glBar(track, '', x(0), x(Number(r.design) || 0), str(r.dtext || r.design), tip);
+                    glBar(track, 'std', x(0), x(Number(r.standard) || 0), str(r.stext || r.standard), tip);
                     row.appendChild(track);
-                    fig.appendChild(row);
-                }
-                if (vis.baseline) fig.appendChild(h('div', 'gl-base-label', str(vis.baseline)));
-                return fig;
-            }
-            if (vis.type === 'pair') {            // this design over the standard model, same scale, per row
-                for (i = 0; i < rows.length; i++) maxv = Math.max(maxv, Number(rows[i].design) || 0, Number(rows[i].standard) || 0);
-                if (!(maxv > 0)) maxv = 1;
-                for (i = 0; i < rows.length; i++) {
-                    r = rows[i] || {};
-                    row = h('div', 'gl-row');
-                    row.appendChild(h('div', 'gl-row-label', str(r.label)));
-                    track = h('div', 'gl-track pair');
-                    var tip = str(r.label) + ': this design ' + str(r.dtext || r.design) + ', standard model ' + str(r.stext || r.standard);
-                    glBar(track, '', (Number(r.design) || 0) / maxv * GL_SPAN, str(r.dtext || r.design), tip);
-                    glBar(track, 'std', (Number(r.standard) || 0) / maxv * GL_SPAN, str(r.stext || r.standard), tip);
-                    row.appendChild(track);
+                    var win = r.win === 'design' || r.win === 'standard' ? r.win : 'even';
+                    row.appendChild(h('div', 'gl-delta ' + win, str(r.delta || '')));
                     fig.appendChild(row);
                 }
                 return fig;
@@ -895,17 +930,27 @@
             if (!g || typeof g !== 'object') return null;
             var c = card(str(g.title || 'At a glance'));
             if (g.point) c.body.appendChild(h('div', 'gl-point', str(g.point)));
+            var sum = arr(g.summary);
+            if (sum.length) {
+                var sg = h('div', 'gl-sum');
+                sum.forEach(function(s) { if (s && typeof s === 'object') add(sg, glVerdict(s.verdict), h('div', 'gl-sum-text', str(s.text))); });
+                c.body.appendChild(sg);
+            }
             var lg = (g.legend && typeof g.legend === 'object') ? g.legend : {};
             var legend = h('div', 'gl-legend');
             var l1 = h('span'); add(l1, h('i', 'gl-sw'), document.createTextNode(str(lg.design || 'This design')));
             var l2 = h('span'); add(l2, h('i', 'gl-sw std'), document.createTextNode(str(lg.standard || 'Standard model')));
             add(legend, l1, l2);
             c.body.appendChild(legend);
+            if (g.rule) c.body.appendChild(h('div', 'gl-rule', str(g.rule)));
             var grid = h('div', 'gl-grid');
             arr(g.items).forEach(function(it) {
                 if (!it || typeof it !== 'object') return;
-                var t = h('div', 'gl-tile');
-                add(t, h('div', 'gl-head', str(it.headline)),
+                var vk = GL_VERDICT[it.verdict] ? it.verdict : 'same';
+                var t = h('div', 'gl-tile ' + vk);
+                add(t, glVerdict(vk),
+                       h('div', 'gl-head', str(it.headline)),
+                       it.measure ? h('div', 'gl-measure', str(it.measure)) : null,
                        it.analogy ? h('div', 'gl-analogy', str(it.analogy)) : null,
                        glFigure(it.visual),
                        it.fact ? h('div', 'gl-fact', str(it.fact)) : null,
