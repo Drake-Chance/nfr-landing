@@ -31,6 +31,8 @@
             --yellow: #9a7a10;
             --yellow-bg: rgba(154, 122, 16, 0.06);
             --cyan: #1a6a8a;
+            --gl-design: #2a5cc7;   /* at-a-glance bars: this design (validated: lightness band, chroma, 3:1 on the surface) */
+            --gl-standard: #8a8aa0; /* at-a-glance bars: the standard model, de-emphasis gray */
         }
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
@@ -259,6 +261,46 @@
             background: var(--yellow-bg);
         }
         .dash-next .dash-kv-label { color: var(--yellow); }
+
+        /* At a glance (Drake 2026-12-24: partners are visual; analogies + measured figures, rendered from dashboard.json "glance") */
+        .gl-point { font-family: 'IBM Plex Serif', Georgia, serif; font-size: 1.08rem; line-height: 1.6; color: var(--text); margin-bottom: 1rem; }
+        .gl-legend { display: flex; flex-wrap: wrap; gap: 1.2rem; font-family: 'IBM Plex Mono', monospace; font-size: 0.64rem;
+            letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 1rem; }
+        .gl-sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; vertical-align: -1px; margin-right: 0.45rem; background: var(--gl-design); }
+        .gl-sw.std { background: var(--gl-standard); }
+        .gl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 1rem; }
+        .gl-tile { border: 1px solid var(--border); padding: 1rem 1.1rem 0.9rem; background: var(--bg); display: flex; flex-direction: column; }
+        .gl-head { font-weight: 600; font-size: 0.98rem; line-height: 1.35; color: var(--text); }
+        .gl-analogy { font-family: 'IBM Plex Serif', Georgia, serif; font-style: italic; font-size: 0.9rem; line-height: 1.5;
+            color: var(--text-secondary); margin: 0.4rem 0 0.8rem; }
+        .gl-fig { margin: 0.2rem 0 0.8rem; }
+        .gl-row { display: grid; grid-template-columns: minmax(84px, 38%) 1fr; column-gap: 0.6rem; align-items: center; margin-top: 0.5rem; }
+        .gl-row-label { font-size: 0.74rem; color: var(--text-secondary); line-height: 1.25; }
+        .gl-track { position: relative; height: 12px; }
+        .gl-track.pair { height: 26px; }          /* two 12px bars with a 2px surface gap */
+        .gl-bar { position: absolute; left: 0; top: 0; height: 12px; min-width: 2px; background: var(--gl-design); border-radius: 0 4px 4px 0; }
+        .gl-bar.std { background: var(--gl-standard); top: 14px; }
+        .gl-val { position: absolute; top: -1px; margin-left: 0.3rem; padding: 0 0.2rem; background: var(--bg); /* knocks out the 1.0 hairline behind it */
+            font-family: 'IBM Plex Mono', monospace; font-size: 0.68rem; line-height: 14px; color: var(--text-secondary); white-space: nowrap; }
+        .gl-val.std { top: 13px; color: var(--text-muted); }
+        .gl-base { position: absolute; top: -3px; bottom: -3px; width: 1px; background: var(--border-strong); }
+        .gl-base-label { font-family: 'IBM Plex Mono', monospace; font-size: 0.62rem; color: var(--text-muted); margin-top: 0.5rem; text-align: right; }
+        .gl-stat { font-size: 2.6rem; font-weight: 600; line-height: 1.1; color: var(--text); margin: 0.4rem 0 0.1rem; }
+        .gl-stat-cap { font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 0.6rem; }
+        .gl-fact { font-size: 0.82rem; line-height: 1.5; color: var(--text); }
+        .gl-scale { font-family: 'IBM Plex Mono', monospace; font-size: 0.62rem; letter-spacing: 0.03em; color: var(--text-muted);
+            margin-top: auto; padding-top: 0.6rem; line-height: 1.4; }   /* spare height in a stretched tile goes below the fact */
+        .gl-ladder { margin-top: 1.2rem; padding-top: 1rem; border-top: 1px solid var(--border); }
+        .gl-ladder-title { font-family: 'IBM Plex Mono', monospace; font-size: 0.62rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.8rem; }
+        .gl-steps { display: flex; align-items: flex-end; gap: 2px; border-bottom: 1px solid var(--border-strong); }
+        .gl-step { flex: 1; min-width: 0; text-align: center; }
+        .gl-step-bar { width: 24px; margin: 0 auto; background: var(--gl-design); border-radius: 4px 4px 0 0; }
+        .gl-step.next .gl-step-bar { background: transparent; border: 1px dashed var(--border-strong); border-bottom: none; }
+        .gl-step-labels { display: flex; gap: 2px; }
+        .gl-step-label { font-family: 'IBM Plex Mono', monospace; font-size: 0.72rem; font-weight: 500; color: var(--text); margin-top: 0.4rem; }
+        .gl-step-note { font-size: 0.68rem; color: var(--text-muted); line-height: 1.3; padding: 0 0.2rem; }
+        .gl-step.next .gl-step-label { color: var(--text-muted); }
+        .gl-ladder-note { font-size: 0.8rem; color: var(--text-secondary); margin-top: 0.7rem; line-height: 1.5; }
 
         /* Steps / Phases */
         .dash-steps { list-style: none; }
@@ -788,6 +830,114 @@
             el.appendChild(btn);
         }
 
+        // ── At a glance (Drake 2026-12-24: partners are visual; analogies + measured figures) ──
+        // Bars use SPAN % of the track so the value label always fits at the tip (never clipped).
+        var GL_SPAN = 70;
+        function glBar(track, cls, pct, text, tip) {
+            var b = h('div', 'gl-bar' + (cls ? ' ' + cls : ''));
+            b.style.width = pct.toFixed(2) + '%';
+            if (tip) b.title = tip;
+            track.appendChild(b);
+            if (text) {
+                var v = h('span', 'gl-val' + (cls ? ' ' + cls : ''), text);
+                v.style.left = pct.toFixed(2) + '%';
+                if (tip) v.title = tip;
+                track.appendChild(v);
+            }
+        }
+        function glFigure(vis) {
+            var fig = h('div', 'gl-fig');
+            if (!vis || typeof vis !== 'object') return fig;
+            var rows = arr(vis.rows), i, r, row, track, maxv = 0;
+            if (vis.type === 'stat') {
+                add(fig, h('div', 'gl-stat', str(vis.value)), vis.caption ? h('div', 'gl-stat-cap', str(vis.caption)) : null);
+                return fig;
+            }
+            if (vis.type === 'ratio') {           // one bar per row against a hairline at 1.0 (the standard model)
+                for (i = 0; i < rows.length; i++) maxv = Math.max(maxv, Number(rows[i].value) || 0);
+                maxv = Math.max(1, maxv);
+                for (i = 0; i < rows.length; i++) {
+                    r = rows[i] || {};
+                    row = h('div', 'gl-row');
+                    row.appendChild(h('div', 'gl-row-label', str(r.label)));
+                    track = h('div', 'gl-track');
+                    var base = h('div', 'gl-base');
+                    base.style.left = (GL_SPAN / maxv).toFixed(2) + '%';
+                    track.appendChild(base);
+                    glBar(track, '', (Number(r.value) || 0) / maxv * GL_SPAN, str(r.text || r.value),
+                          str(r.label) + ': ' + str(r.text || r.value) + ' the standard model');
+                    row.appendChild(track);
+                    fig.appendChild(row);
+                }
+                if (vis.baseline) fig.appendChild(h('div', 'gl-base-label', str(vis.baseline)));
+                return fig;
+            }
+            if (vis.type === 'pair') {            // this design over the standard model, same scale, per row
+                for (i = 0; i < rows.length; i++) maxv = Math.max(maxv, Number(rows[i].design) || 0, Number(rows[i].standard) || 0);
+                if (!(maxv > 0)) maxv = 1;
+                for (i = 0; i < rows.length; i++) {
+                    r = rows[i] || {};
+                    row = h('div', 'gl-row');
+                    row.appendChild(h('div', 'gl-row-label', str(r.label)));
+                    track = h('div', 'gl-track pair');
+                    var tip = str(r.label) + ': this design ' + str(r.dtext || r.design) + ', standard model ' + str(r.stext || r.standard);
+                    glBar(track, '', (Number(r.design) || 0) / maxv * GL_SPAN, str(r.dtext || r.design), tip);
+                    glBar(track, 'std', (Number(r.standard) || 0) / maxv * GL_SPAN, str(r.stext || r.standard), tip);
+                    row.appendChild(track);
+                    fig.appendChild(row);
+                }
+                return fig;
+            }
+            return fig;
+        }
+        function glanceCard(d) {
+            var g = d.glance;
+            if (!g || typeof g !== 'object') return null;
+            var c = card(str(g.title || 'At a glance'));
+            if (g.point) c.body.appendChild(h('div', 'gl-point', str(g.point)));
+            var lg = (g.legend && typeof g.legend === 'object') ? g.legend : {};
+            var legend = h('div', 'gl-legend');
+            var l1 = h('span'); add(l1, h('i', 'gl-sw'), document.createTextNode(str(lg.design || 'This design')));
+            var l2 = h('span'); add(l2, h('i', 'gl-sw std'), document.createTextNode(str(lg.standard || 'Standard model')));
+            add(legend, l1, l2);
+            c.body.appendChild(legend);
+            var grid = h('div', 'gl-grid');
+            arr(g.items).forEach(function(it) {
+                if (!it || typeof it !== 'object') return;
+                var t = h('div', 'gl-tile');
+                add(t, h('div', 'gl-head', str(it.headline)),
+                       it.analogy ? h('div', 'gl-analogy', str(it.analogy)) : null,
+                       glFigure(it.visual),
+                       it.fact ? h('div', 'gl-fact', str(it.fact)) : null,
+                       it.scale ? h('div', 'gl-scale', str(it.scale)) : null);
+                grid.appendChild(t);
+            });
+            c.body.appendChild(grid);
+            var lad = g.ladder;
+            if (lad && typeof lad === 'object' && arr(lad.steps).length) {
+                var wrap = h('div', 'gl-ladder');
+                wrap.appendChild(h('div', 'gl-ladder-title', str(lad.title || 'Where we are')));
+                var steps = h('div', 'gl-steps'), labels = h('div', 'gl-step-labels');
+                arr(lad.steps).forEach(function(s, i) {
+                    s = s || {};
+                    var kind = s.status === 'done' ? 'done' : 'next';
+                    var st = h('div', 'gl-step ' + kind);
+                    var bar = h('div', 'gl-step-bar');
+                    bar.style.height = (14 + i * 14) + 'px';
+                    bar.title = str(s.label) + ': ' + str(s.note);
+                    st.appendChild(bar);
+                    steps.appendChild(st);
+                    var lb = h('div', 'gl-step ' + kind);
+                    add(lb, h('div', 'gl-step-label', str(s.label)), s.note ? h('div', 'gl-step-note', str(s.note)) : null);
+                    labels.appendChild(lb);
+                });
+                add(wrap, steps, labels);
+                if (lad.note) wrap.appendChild(h('div', 'gl-ladder-note', str(lad.note)));
+                c.body.appendChild(wrap);
+            }
+            return c.el;
+        }
+
         // ── Card builders ───────────────────────────────────
         function goalCard(d) {
             // Facts only (Drake 2026-12-22): no goal intro; the card carries the primary metric and the next decision.
@@ -1064,7 +1214,7 @@
             if (!data) return;
             var body = document.getElementById('dashBody');
             var frag = document.createDocumentFragment();
-            [goalCard, planCard, nowCard, metricsCard, suiteCard, spendCard, logCard, versionsCard].forEach(function(fn) {
+            [glanceCard, goalCard, planCard, nowCard, metricsCard, suiteCard, spendCard, logCard, versionsCard].forEach(function(fn) {
                 try {
                     var el = fn(data);
                     if (el) frag.appendChild(el);
